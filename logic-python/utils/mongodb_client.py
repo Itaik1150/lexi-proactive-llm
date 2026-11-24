@@ -2,6 +2,7 @@
 MongoDB Client for Python Logic
 """
 import os
+import threading
 from pymongo import MongoClient
 from dotenv import load_dotenv
 from typing import List, Dict, Any, Optional
@@ -27,22 +28,44 @@ class MongoDBClient:
         
         self.client: Optional[MongoClient] = None
         self.db = None
-        
+        self._lock = threading.Lock()
+
     def connect(self):
-        """Establish MongoDB connection"""
+        """
+        Make the shared connection available. ONE MongoClient is created for the whole process and
+        reused by every caller (a MongoClient is thread-safe and keeps its own connection pool).
+
+        The scheduler runs several jobs at the same moment in different threads, and all of them use
+        this one object. When every call opened a new client and disconnect() closed it, a job that
+        finished first closed the client another job was still reading from ("Cannot use MongoClient
+        after close"), and that job silently found no participants: whole days of notifications were
+        never planned (seen 18-24 Nov 2026, the four planners at 00:01).
+        """
         try:
-            self.client = MongoClient(self.mongo_url)
-            self.db = self.client[self.db_name]
+            with self._lock:
+                if self.client is None:
+                    client = MongoClient(self.mongo_url)
+                    self.db = client[self.db_name]
+                    self.client = client
             return True
         except Exception as e:
             print(f"❌ Failed to connect to MongoDB: {e}")
             return False
-            
+
     def disconnect(self):
-        """Close MongoDB connection"""
-        if self.client:
-            self.client.close()
-            
+        """
+        Kept for the many existing call sites; it does NOT close the shared connection, because
+        another thread may be using it (see connect). Use close() to really close it.
+        """
+        return None
+
+    def close(self):
+        """Really close the shared connection (end of a one-off script). The next connect() reopens it."""
+        with self._lock:
+            client, self.client, self.db = self.client, None, None
+        if client is not None:
+            client.close()
+
     def get_users_with_fcm_tokens(self) -> List[Dict[str, Any]]:
         """Fetch all users who have valid FCM tokens"""
         try:
