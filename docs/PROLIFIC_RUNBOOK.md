@@ -104,7 +104,7 @@ participant-group method, which is the long-documented one.
 - **Samsung phones may block the install** ("Auto Blocker") and Android shows a warning for apps
   from outside Google Play. Put the steps in the description. ❓ from general knowledge, see in the pilot
 - **Notifications not allowed.** A participant who refuses the notification permission receives
-  nothing, and the system cannot see that today (see the recommendations in `docs/REVIEW.md`).
+  nothing, and the system cannot see that today (decision D32 in `docs/REVIEW.md`, point 2).
 - **Day 14 arrives and the participant does not open the app.** The Prolific invitation to study 2
   is the prompt, for all three groups alike. Do not send reminders through Lexi.
 
