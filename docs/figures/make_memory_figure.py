@@ -1,5 +1,5 @@
 """
-Draws the memory design of Lexi as a figure (docs/REVIEW.md M1-M5).
+Draws the memory design of Lexi as a figure (docs/REVIEW.md M1-M5, D34).
 
     python docs/figures/make_memory_figure.py
 
@@ -48,44 +48,46 @@ box(22, 90.5, 78, 98.5, NEUTRAL, "A conversation ends",
     "Finish button, or 30 minutes without a message", centered=True)
 
 # 2. building
-box(12, 70, 88, 85.5, NEUTRAL, "Memory builder (identical in all three conditions)",
-    "One language-model call per finished conversation.\n"
+box(12, 71, 88, 85.5, NEUTRAL, "Memory builder (identical in all three conditions)",
+    "Two language-model calls per finished conversation.\n"
     "Only what the participant wrote is used; no speculation.\n"
     "Each conversation is stored exactly once.", centered=True)
 
 # 3. what is stored
-box(4, 49.5, 46, 63.5, STORE, "Dated summary",
-    "One per conversation, 2-4 sentences,\n"
-    "with the date of the conversation.")
-box(54, 49.5, 96, 63.5, STORE, "Scored events",
-    "0-5 per conversation: event, feeling,\n"
-    "when, a short reason, score 1-10.")
+box(4, 47.5, 38, 64.5, STORE, "Conversation record",
+    "A dated summary and\n"
+    "0-5 scored events.\n"
+    "Kept for the analysis.")
+box(44, 47.5, 96, 64.5, STORE, "Memory document (per participant)",
+    "Lasting facts about the person, and items:\n"
+    "events (with a date) and ongoing topics,\n"
+    "each open or settled. The model returns\n"
+    "changes; the code applies them.")
 
 # 4. how it is used
-box(4, 19, 46, 42.5, CHAT, "In every conversation",
+box(4, 19, 46, 41, CHAT, "In every conversation",
     "All three conditions, identically.\n"
     "The agent starts from:\n"
     "  - its persona\n"
     "  - today's date\n"
-    "  - all dated summaries of earlier\n"
-    "    conversations")
-box(54, 19, 96, 42.5, NOTIFY, "In the Affective notification",
-    "Written by the language model from:\n"
-    "  1. the best unused event\n"
-    "      (highest score, then most recent;\n"
-    "      used once; never expires)\n"
-    "  2. else the 5 most recent summaries\n"
-    "  3. else a fixed warm message")
+    "  - the memory document, with\n"
+    "    timing worked out from today")
+box(54, 19, 96, 41, NOTIFY, "In the Affective notification",
+    "One open item, chosen by fixed rules:\n"
+    "  1. an event today or tomorrow\n"
+    "  2. an event of the last 3 days\n"
+    "  3. an ongoing topic\n"
+    "  else a fixed warm message.\n"
+    "Every question is asked once.")
 
 arrow((50, 90.5), (50, 85.5))
-arrow((36, 70), (25, 63.5))
-arrow((64, 70), (75, 63.5))
-arrow((25, 49.5), (25, 42.5))
-arrow((75, 49.5), (75, 42.5))
-arrow((46, 51.5), (54, 30.2), dashed=True)   # the summaries feed step 2 of the notification
-arrow((54, 22.5), (46, 22.5), dashed=True)   # an event notification adds that event to its conversation
-ax.text(50, 16.6, "a conversation opened from a notification about an event\n"
-                  "is also given that event and an excerpt of where it was shared",
+arrow((34, 71), (22, 64.5))
+arrow((62, 71), (70, 64.5))
+arrow((58, 47.5), (32, 41))
+arrow((78, 47.5), (78, 41))
+arrow((54, 22.5), (46, 22.5), dashed=True)   # a notification about an item adds that item to its conversation
+ax.text(50, 16.6, "a conversation opened from a notification about an item\n"
+                  "is also given that item and an excerpt of where it was talked about",
         ha="center", va="center", fontsize=7.6, color=MUTED, style="italic", linespacing=1.3)
 
 # 5. the three conditions

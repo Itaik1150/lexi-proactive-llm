@@ -78,7 +78,7 @@ the base class appends the JSON schema and output rules (`_safe_memory_prompt`, 
 
 | Heuristic | Memory it builds (`proactiveMemory.*`) | Fires when | Otherwise |
 |---|---|---|---|
-| **Affective** | `emotional_memories[]` `{memory_id, content, affective_score 1–10, conversationId, timestamp_iso, used}`; `conversation_notes{conversationId: {summary, conversation_date}}` (one dated summary per conversation) and the scan progress on `metadata_conversations.memory_scan`, all written by the shared pipeline `services/memory_pipeline.py` (every 2 min, every condition, GPT-4.1) | an unused memory younger than 72 h exists (rule being replaced by M4); highest score wins and is marked `used` immediately | warm "listening ear" invitation (`was_fallback`) |
+| **Affective** | `emotional_memories[]` `{memory_id, content, affective_score 1–10, conversationId, timestamp_iso, used}`; `conversation_notes{conversationId: {summary, conversation_date}}` (one dated summary per conversation) and the scan progress on `metadata_conversations.memory_scan`, all written by the shared pipeline `services/memory_pipeline.py` (every 2 min, every condition, GPT-4.1) | an open item of the participant's memory document qualifies (`proactiveMemory.document`, built by the same pipeline; rules in `services/memory_document.py`, docs/REVIEW.md D34): an event today or tomorrow, an event of the last 3 days, or an ongoing topic; every question is recorded in `document_asks` | a message from the fixed warm pool (`was_fallback`) |
 | **Temporal** | `future_mentions[]` `{text, when_iso, conversationId}`; `fired_temporal_mentions[]`; `temporal_scan_progress{}` | a mention's `when_iso` is 6–24 h ahead and not yet fired | "anything exciting coming up?" (`was_fallback`) |
 | **Behavioural gap** | `open_intents[]` `{intent, stated_at, checked, conversationId}`; `pending_gap_followup`; `gap_scan_progress{}` | an intent is 24–48 h old and the LLM judges the user's recent messages give no sign of follow-through | "how are your plans going?" (`was_fallback`) |
 | **Generic** | none (only language detection) | always | — (control; never a "fallback") |
@@ -125,7 +125,7 @@ All times are `Asia/Jerusalem`.
 
 | Collection | Written by | Contains |
 |---|---|---|
-| `users` | Node, Python | account, `agent`, `experimentId`, `fcmToken`, `isProactive`, `proactiveMemory` (incl. `conversation_notes`) |
+| `users` | Node, Python | account, `agent`, `experimentId`, `fcmToken`, `isProactive`, `proactiveMemory` (incl. `conversation_notes`, `document`, `document_asks`) |
 | `experiments` | Node (dashboard) | `experimentFeatures.proactiveSettings` — see below |
 | `metadata_conversations` | Node | one per conversation; `userId`, `createdAt`, `lastMessageTimestamp`, `isFinished` |
 | `conversations` | Node | one document per message; `isProactiveOpener` on message 1 |

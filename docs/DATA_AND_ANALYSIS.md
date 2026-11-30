@@ -52,8 +52,8 @@ That gives you real denominators: how often participants were reached, skipped, 
 | `llm_model_used` | string | the model the engine actually called | the trustworthy one |
 | `daily_quota` | int \| null | notifications per day the schedule allows for this participant | |
 | `sent_today_before` | int \| null | how many had already been sent that day (Jerusalem time) | |
-| `message_source` | string | `event` (written about a stored event), `summary` (written from recent notes), `pool` (fixed message) | None when no message was generated |
-| `memory_id`, `memory_age_days`, `llm_attempts` | string, int, int | the event used and how many days after it was shared; model calls needed (2 = the first answer was over 20 words) | `memory_id` only for `event` |
+| `message_source` | string | `event` (about a dated event of the memory document: coming up today or tomorrow, or passed in the last 3 days), `ongoing` (about an ongoing topic), `pool` (fixed message). `summary` occurs only in rows from before 30 Nov 2026 | None when no message was generated |
+| `memory_id`, `memory_age_days`, `llm_attempts` | string, int, int | the id of the memory-document item the message was about (e.g. `t7`) and how many days ago the participant last mentioned it; model calls needed (2 = the first answer was over 20 words) | `memory_id` only for `event` and `ongoing` |
 | `tapped_at` | datetime | **added later by the API** on `sent` rows: the participant tapped the notification itself (reported once by the Android app). **Response latency = `tapped_at` − `timestamp`** | absent if the participant opened the app another way |
 | `opened_at` | datetime | **added later by the API** on `sent` rows: first time the app fetched the conversation | see below |
 | `first_reply_at` | datetime | **added later by the API**: first message the participant wrote in it | |
@@ -70,7 +70,7 @@ That gives you real denominators: how often participants were reached, skipped, 
 |---|---|
 | `metadata_conversations` | `_id` (= `conversationId` in messages), `userId`, `experimentId`, `conversationNumber`, `createdAt`, `lastMessageTimestamp` (ms epoch), `isFinished` |
 | `conversations` | `conversationId`, `role` (`user`/`assistant`), `content`, `messageNumber`, `isProactiveOpener` (on message 1), `userAnnotation` |
-| `users` | `experimentId`, `isProactive`, `language`, `proactiveMemory.*` (`emotional_memories[]` events with score, reason and dates; `conversation_notes{}` dated summaries) |
+| `users` | `experimentId`, `isProactive`, `language`, `proactiveMemory.*` (`emotional_memories[]` events with score, reason and dates; `conversation_notes{}` dated summaries; `document` the memory document: `about[]` facts and `items[]` with kind, text, date, feeling, importance, status, first and last mention, source conversations and the history of earlier wordings; `document_asks[]` every question Lexi asked in a notification: item, day, before / after / ongoing) |
 | `experiments` | `experimentFeatures.proactiveSettings.*` — the configuration each participant was under |
 
 Recommended indexes (run once in Atlas / `mongosh`; they speed up the daily-quota count and the funnel stamps):
