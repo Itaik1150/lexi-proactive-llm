@@ -38,7 +38,7 @@ class ThePrompt(unittest.TestCase):
         p = md.DOCUMENT_PROMPT
         for part in ("Return only the changes", "Use only what the person said", "Never invent",
                      "Do not infer or speculate", "Never create a second item",
-                     "Do not write \"today\", \"tomorrow\", \"yesterday\", weekday names or dates",
+                     "Do not say when it happens in the text", "also when an event is moved to another day",
                      "A new occurrence of the same kind of thing", "also that nothing has changed",
                      "an event whose date has already passed cannot be the one the person says is still to come",
                      "never take a date from another line", "\"settled\"", "At most 5 items"):
