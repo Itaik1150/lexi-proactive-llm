@@ -7,12 +7,12 @@ import { studyDay } from './study.service';
  *
  * A conversation counts as "real" when the participant wrote at least one message in it (the
  * conversation a notification opens exists before the participant replies). A SESSION, the unit of the
- * study's participation requirement (protocol: at least 3 sessions in each week), is a conversation in
+ * study's participation requirement (protocol: at least 4 sessions in each week), is a conversation in
  * which the participant wrote at least MIN_SESSION_MESSAGES messages.
  */
 
-export const MIN_SESSION_MESSAGES = 3;
-export const REQUIRED_SESSIONS_PER_WEEK = 3;
+export const MIN_SESSION_MESSAGES = 8;
+export const REQUIRED_SESSIONS_PER_WEEK = 4;
 
 export interface ParticipationRow {
     username: string;

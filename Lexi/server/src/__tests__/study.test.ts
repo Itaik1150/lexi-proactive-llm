@@ -95,7 +95,7 @@ test('participation: only conversations the participant wrote in count, split by
     const at = (day: number) => onDay(day);
     const user = { username: 'dana', createdAt: REGISTERED, prolific: { pid: 'a'.repeat(24), linkedBy: 'auto' }, registrationAnswers: { ddi_1: 5 } };
     const conversations = [
-        { createdAt: at(1), messagesNumber: 3, isFinished: true, postConversation: { q1: 5 }, lastMessageDate: at(1) },
+        { createdAt: at(1), messagesNumber: 8, isFinished: true, postConversation: { q1: 5 }, lastMessageDate: at(1) },
         { createdAt: at(2), messagesNumber: 0 }, // an opener nobody answered: not a conversation
         { createdAt: at(7), messagesNumber: 1, isFinished: false },
         { createdAt: at(8), messagesNumber: 2, isFinished: true, postConversation: {}, lastMessageDate: at(9) },
@@ -113,7 +113,7 @@ test('participation: only conversations the participant wrote in count, split by
         [4, 2, 1, 3, 1],
     );
     assert.deepEqual([row.notificationsSent, row.notificationsTapped, row.notificationsReplied], [3, 2, 1]);
-    // a session needs at least three messages from the participant: day 1 (3 messages) counts, day 7 (1) and day 8 (2) do not
+    // a session needs at least eight messages from the participant: day 1 (8 messages) counts, day 7 (1) and day 8 (2) do not
     assert.deepEqual([row.sessionsWeek1, row.sessionsWeek2, row.requirementMet], [1, 0, false]);
     assert.deepEqual([row.day, row.baselineAnswered, row.endSurveyDone, row.prolificId], [10, true, false, 'a'.repeat(24)]);
 });
@@ -126,14 +126,14 @@ test('participation: a participant who never did anything gives zeros, not error
     );
 });
 
-test('participation: the requirement is three sessions in each week', () => {
+test('participation: the requirement is four sessions of at least eight messages in each week', () => {
     const conv = (day: number, messages: number) => ({ createdAt: onDay(day), messagesNumber: messages });
     const user = { username: 'dana', createdAt: REGISTERED };
-    const enough = [1, 3, 5, 8, 10, 12].map((d) => conv(d, 3));
+    const enough = [1, 2, 4, 6, 8, 10, 12, 14].map((d) => conv(d, 8));
     assert.equal(summarise(user, enough, [], onDay(14)).requirementMet, true);
-    const weekTwoShort = [1, 3, 5, 6, 8, 10].map((d) => conv(d, 5));
+    const weekTwoShort = [1, 2, 4, 6, 8, 10, 12].map((d) => conv(d, 9));
     const row = summarise(user, weekTwoShort, [], onDay(14));
-    assert.deepEqual([row.sessionsWeek1, row.sessionsWeek2, row.requirementMet], [4, 2, false]);
-    const tooShort = [1, 3, 5, 8, 10, 12].map((d) => conv(d, 2)); // six conversations, none with three messages
+    assert.deepEqual([row.sessionsWeek1, row.sessionsWeek2, row.requirementMet], [4, 3, false]);
+    const tooShort = [1, 2, 4, 6, 8, 10, 12, 14].map((d) => conv(d, 7)); // eight conversations, none with eight messages
     assert.equal(summarise(user, tooShort, [], onDay(14)).requirementMet, false);
 });

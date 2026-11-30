@@ -51,7 +51,7 @@ dashboard's participation view then carries a Prolific ID.
 | Estimated time | 20 minutes (install, registration, 34 questions). Prolific derives the maximum time from it; at £3 this is £9 an hour |
 | Reward | £3 |
 | Places | pilot: 6. Main: the rest, with "Increase places" on the same study |
-| Description must say | Android phone required; you will install an app from the university's link (with install and uninstall steps); the study lasts 14 days; at least 3 conversations in each week; a second study pays £15 after day 14 and is open only to those who finish this one; link to the privacy notice |
+| Description must say | Android phone required; you will install an app from the university's link (with install and uninstall steps); the study lasts 14 days; at least 4 conversations in each week, of at least 8 messages each; a second study pays £15 after day 14 and is open only to those who finish this one; link to the privacy notice |
 
 ## 4. Study 2 (final) settings
 
