@@ -1,24 +1,38 @@
 /**
- * What the chat model is told about the participant's past (docs/REVIEW.md M2, M3, D15).
+ * What the chat model is told about the participant's past (docs/REVIEW.md M2, M3, D15, D34).
  *
  * These are pure functions with NO knowledge of the experimental condition: every participant,
- * in every condition, gets the same kind of memory section built from the same dated notes
- * (written by the shared memory pipeline, logic-python/services/memory_pipeline.py).
+ * in every condition, gets the same kind of memory section, built from the participant's memory
+ * document (written by the shared memory pipeline, logic-python/services/memory_document.py).
  * The only extra section is the memory behind a notification, which exists only when the
  * conversation was opened from a notification that was based on a memory.
  */
 
-export interface ConversationNote {
-    summary?: string;
-    conversation_date?: string; // YYYY-MM-DD (study-time date of the newest participant message)
-    updated_at?: string;
+/** One thing in the participant's life: an event on a day, or an ongoing topic. */
+export interface MemoryItem {
+    id: string;
+    kind?: 'event' | 'ongoing' | string;
+    text?: string;
+    date?: string | null; // YYYY-MM-DD, for an event
+    feeling?: string | null;
+    importance?: number;
+    status?: 'open' | 'settled' | string;
+    first_said?: string; // YYYY-MM-DD
+    last_said?: string; // YYYY-MM-DD
+    conversations?: string[];
+}
+
+export interface MemoryDocument {
+    version?: number;
+    about?: Array<{ id: string; text?: string }>;
+    items?: MemoryItem[];
 }
 
 export interface ProactiveContext {
-    memory: string; // the event the notification was about
+    memory: string; // what the notification was about
     transcript: string; // short excerpt of the conversation where it was shared
-    sharedOn?: string; // YYYY-MM-DD, when the participant shared it
-    when?: string; // when the event happens/happened, as the participant said it
+    sharedOn?: string; // YYYY-MM-DD, when the participant last talked about it
+    when?: string; // when it happens/happened, as the participant said it (older records only)
     whenDate?: string; // YYYY-MM-DD, if known
 }
 
@@ -62,30 +76,76 @@ export const studyDay = (now: Date, timeZone: string = STUDY_TIMEZONE): string =
 export const todayLine = (now: Date, timeZone: string = STUDY_TIMEZONE): string =>
     `Today is ${formatDay(studyDay(now, timeZone))}.`;
 
-/**
- * The dated notes of all earlier conversations, oldest first. The note of the conversation that is
- * going on right now is left out (its content is in the transcript). Returns '' when there is nothing.
- */
-export const buildMemorySection = (
-    notes: Record<string, ConversationNote> | undefined | null,
-    currentConversationId?: string,
-): string => {
-    const items = Object.entries(notes || {})
-        .filter(([id, n]) => id !== currentConversationId && n && String(n.summary || '').trim())
-        .map(([, n]) => ({
-            day: n.conversation_date || '',
-            at: n.updated_at || '',
-            text: String(n.summary).trim(),
-        }))
-        .sort((a, b) => (a.day + a.at).localeCompare(b.day + b.at));
-    if (!items.length) return '';
+/** The difference in calendar days between two ISO days (b - a); null if either is not a date. */
+const dayDiff = (a?: string | null, b?: string | null): number | null => {
+    const from = parseDay(a || undefined);
+    const to = parseDay(b || undefined);
+    return from && to ? Math.round((to.getTime() - from.getTime()) / 86400000) : null;
+};
 
-    const lines = items.map((n) => `- ${formatDay(n.day) || 'Earlier'}: ${n.text}`);
+/** How a calendar date relates to today, in the words a person would use ('' if it is not a date). */
+export const timing = (day: string | null | undefined, today: string): string => {
+    const diff = dayDiff(today, day);
+    if (diff === null) return '';
+    if (diff === 0) return 'today';
+    if (diff === 1) return 'tomorrow';
+    if (diff === -1) return 'yesterday';
+    return diff > 0 ? `in ${diff} days` : `${-diff} days ago`;
+};
+
+const shortDay = (iso?: string | null): string => {
+    const d = parseDay(iso || undefined);
+    return d ? `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` : '';
+};
+
+const dated = (iso: string | null | undefined, today: string): string => {
+    const day = shortDay(iso);
+    return day ? `${day}, ${timing(iso, today)}` : '';
+};
+
+/**
+ * The participant's memory document as the chat model reads it. The words for time ("yesterday",
+ * "in 3 days") are worked out here from today's date, so they are right on the day they are read.
+ * Returns '' when there is nothing to remember.
+ */
+export const buildMemorySection = (document: MemoryDocument | undefined | null, today: string): string => {
+    const about = (document?.about || []).map((a) => String(a?.text || '').trim()).filter(Boolean);
+    const items = (document?.items || []).filter((i) => i && String(i.text || '').trim());
+    if (!about.length && !items.length) return '';
+
+    const text = (i: MemoryItem) => String(i.text).trim();
+    const isEvent = (i: MemoryItem) => i.kind === 'event' && !!parseDay(i.date || undefined);
+    const ahead = (i: MemoryItem) => (dayDiff(today, i.date) ?? -1) >= 0;
+    const byDate = (a: MemoryItem, b: MemoryItem) => String(a.date || a.last_said || '').localeCompare(String(b.date || b.last_said || ''));
+
+    const ongoing = items
+        .filter((i) => !isEvent(i) && i.status !== 'settled')
+        .sort((a, b) => String(a.last_said || '').localeCompare(String(b.last_said || '')))
+        .map((i) => `- ${text(i)}${i.last_said ? ` (they last talked about it ${timing(i.last_said, today)})` : ''}`);
+    const upcoming = items
+        .filter((i) => isEvent(i) && ahead(i))
+        .sort(byDate)
+        .map((i) => `- ${dated(i.date, today)}: ${text(i)}`);
+    const earlier = items
+        .filter((i) => (isEvent(i) && !ahead(i)) || (!isEvent(i) && i.status === 'settled'))
+        .sort(byDate)
+        .map((i) => {
+            const when = isEvent(i) ? dated(i.date, today) : i.last_said ? `mentioned ${timing(i.last_said, today)}` : '';
+            return `- ${when ? `${when}: ` : ''}${text(i)}`;
+        });
+
+    const parts = [
+        about.length ? `About them:\n${about.map((a) => `- ${a}`).join('\n')}` : '',
+        ongoing.length ? `Going on in their life:\n${ongoing.join('\n')}` : '',
+        upcoming.length ? `Coming up:\n${upcoming.join('\n')}` : '',
+        earlier.length ? `Earlier (oldest first):\n${earlier.join('\n')}` : '',
+    ].filter(Boolean);
+
     return (
-        `\n\n--- What you remember from earlier conversations (oldest first) ---\n` +
-        lines.join('\n') +
+        `\n\n--- What you remember about this person ---\n` +
+        parts.join('\n') +
         `\n--- End of memory ---\n\n` +
-        `Use this naturally to keep continuity, and use the dates to talk about when things happened ("yesterday", "last week"). ` +
+        `Use this naturally to keep continuity, and use the timing given above to talk about when things happen or happened. ` +
         `Mention something only if it appears above; never invent or guess past events. ` +
         `Do not say that you read notes, summaries or memory.`
     );
@@ -99,6 +159,7 @@ export const buildProactiveSection = (ctx: ProactiveContext | null | undefined):
     const timing = [
         shared ? `The participant told you this on ${shared}.` : '',
         ctx.when ? `About when it happens or happened, they said: "${ctx.when}"${whenDay ? ` (${whenDay})` : ''}.` : '',
+        !ctx.when && whenDay ? `Its date: ${whenDay}.` : '',
     ]
         .filter(Boolean)
         .join(' ');
@@ -115,14 +176,13 @@ export const buildProactiveSection = (ctx: ProactiveContext | null | undefined):
     );
 };
 
-/** The complete system prompt: persona, today's date, dated memory, and (if any) the notification's memory. */
+/** The complete system prompt: persona, today's date, the memory document, and (if any) the notification's memory. */
 export const composeSystemPrompt = (args: {
     persona: string;
     now: Date;
-    notes?: Record<string, ConversationNote> | null;
-    currentConversationId?: string;
+    document?: MemoryDocument | null;
     proactive?: ProactiveContext | null;
 }): string =>
     `${args.persona}\n\n${todayLine(args.now)}` +
-    buildMemorySection(args.notes, args.currentConversationId) +
+    buildMemorySection(args.document, studyDay(args.now)) +
     buildProactiveSection(args.proactive);

@@ -75,7 +75,8 @@ def build_log_entry(
         "generated_message":          message.get("generated_message", ""),
         "was_fallback":               message.get("was_fallback") if message else None,
         "memory_content":             message.get("memory_content", ""),
-        # M4/M5 (D25): "event" | "summary" | "pool"; the event used and its age; model calls needed
+        # M4/M5 (D25, D34): "event" | "ongoing" | "pool" ("summary" in rows from before 30 Nov 2026);
+        # the id of the memory-document item, days since the participant last mentioned it; model calls needed
         "message_source":             message.get("message_source") if message else None,
         "memory_id":                  message.get("memory_id") if message else None,
         "memory_age_days":            message.get("memory_age_days") if message else None,

@@ -98,8 +98,8 @@ class BaseHeuristic(ABC):
         self.memory_content: str = ""     # snippet of memory that drove the message
         self.linked_memory_id: str = None  # ID of specific memory/event used (for context injection)
         self.linked_conversation_id: str = None  # conversation where memory originated
-        # M4/M5 logging: where the message came from ("event", "summary", "pool"), how old the event
-        # was, and how many model calls it took (docs/REVIEW.md D25).
+        # M4/M5 logging: where the message came from ("event", "ongoing", "pool"), how many days ago the
+        # participant last mentioned the item, and how many model calls it took (docs/REVIEW.md D25, D34).
         self.message_source: Optional[str] = None
         self.memory_age_days: Optional[int] = None
         self.llm_attempts: int = 0

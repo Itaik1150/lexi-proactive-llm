@@ -52,6 +52,26 @@ export interface IUser {
         }>;
         /** Written by the shared memory pipeline: one dated summary per conversation, keyed by conversation id. */
         conversation_notes?: Record<string, { summary?: string; conversation_date?: string; updated_at?: string }>;
+        /** The participant's memory document (D34), kept up to date by the shared pipeline; read by the chat. */
+        document?: {
+            version?: number;
+            updated_at?: string;
+            about?: Array<{ id: string; text?: string }>;
+            items?: Array<{
+                id: string;
+                kind?: string;
+                text?: string;
+                date?: string | null;
+                feeling?: string | null;
+                importance?: number;
+                status?: string;
+                first_said?: string;
+                last_said?: string;
+                conversations?: string[];
+            }>;
+        };
+        /** What Lexi asked in a notification, per item of the document (written by the Affective notification). */
+        document_asks?: Array<{ ask_id: string; item_id: string; on: string; phase: string }>;
         [key: string]: any;
     };
     /** Deprecated (26 Oct): replaced by proactiveMemory.conversation_notes; nothing writes or reads it any more. */

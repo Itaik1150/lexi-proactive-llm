@@ -4,7 +4,7 @@ import { OpenAI } from 'openai';
 import { IAgent, Message, UserAnnotation } from 'src/types';
 import { ConversationsModel } from '../models/ConversationsModel';
 import { MetadataConversationsModel } from '../models/MetadataConversationsModel';
-import { ConversationNote, composeSystemPrompt } from './chatMemoryPrompt';
+import { MemoryDocument, composeSystemPrompt } from './chatMemoryPrompt';
 import { experimentsService } from './experiments.service';
 import { usersService } from './users.service';
 
@@ -225,17 +225,16 @@ class ConversationsService {
         userId?: string,
         conversationId?: string,
     ) => {
-        // Same for every condition (M2, M3, D15): persona + today's date + ALL dated notes of earlier
-        // conversations; plus the memory behind the notification when the conversation was opened from one.
-        const notes = userId ? await this.getConversationNotes(userId) : undefined;
+        // Same for every condition (M2, M3, D15, D34): persona + today's date + the participant's memory
+        // document; plus the memory behind the notification when the conversation was opened from one.
+        const document = userId ? await this.getMemoryDocument(userId) : undefined;
         const proactive = userId && conversationId ? await this.getProactiveContext(userId, conversationId) : null;
         const systemPrompt = {
             role: 'system',
             content: composeSystemPrompt({
                 persona: agent.systemStarterPrompt,
                 now: new Date(),
-                notes,
-                currentConversationId: conversationId,
+                document,
                 proactive,
             }),
         };
@@ -255,12 +254,12 @@ class ConversationsService {
         return messages;
     };
 
-    private getConversationNotes = async (userId: string): Promise<Record<string, ConversationNote> | undefined> => {
+    private getMemoryDocument = async (userId: string): Promise<MemoryDocument | undefined> => {
         try {
             const user = await usersService.getUserById(userId);
-            return user?.proactiveMemory?.conversation_notes;
+            return user?.proactiveMemory?.document;
         } catch (error) {
-            console.error('[getConversationNotes] Error:', error);
+            console.error('[getMemoryDocument] Error:', error);
             return undefined;
         }
     };
@@ -297,8 +296,18 @@ class ConversationsService {
                 return null;
             }
 
-            // Locate the specific memory object that triggered this proactive chat.
-            const memory = proactiveMem.emotional_memories?.find((m) => m.memory_id === memoryId);
+            // Locate what triggered this proactive chat: an item of the memory document (D34), or, for
+            // notifications sent before the document existed, an event of the older list.
+            const item = proactiveMem.document?.items?.find((i) => i.id === memoryId);
+            const memory = item
+                ? {
+                      content: item.text,
+                      conversationId: (item.conversations || []).slice(-1)[0],
+                      conversation_date: item.last_said,
+                      when: undefined,
+                      when_date: item.date || undefined,
+                  }
+                : proactiveMem.emotional_memories?.find((m) => m.memory_id === memoryId);
             
             if (!memory) {
                 console.log('[getProactiveContext] ❌ Returned NULL: memory not found in emotional_memories');

@@ -760,9 +760,10 @@ export const ProactiveSettingsModal: React.FC<ProactiveSettingsModalProps> = ({
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <ReadOnlyBlock title="Sources, in this order" text={engineConfig.affective_notification?.sources} />
-                                                                <ReadOnlyBlock title="Prompt when an event is available" text={engineConfig.affective_notification?.event_prompt} />
-                                                                <ReadOnlyBlock title="Prompt when only recent notes are available" text={engineConfig.affective_notification?.summary_prompt} />
+                                                                <ReadOnlyBlock title="What a notification is about (fixed rules, in this order)" text={engineConfig.affective_notification?.sources} />
+                                                                <ReadOnlyBlock title="Prompt for something coming up (today or tomorrow)" text={engineConfig.affective_notification?.before_prompt} />
+                                                                <ReadOnlyBlock title="Prompt for following up on an event that passed" text={engineConfig.affective_notification?.after_prompt} />
+                                                                <ReadOnlyBlock title="Prompt for an ongoing topic" text={engineConfig.affective_notification?.ongoing_prompt} />
                                                                 <ReadOnlyBlock title={`Fixed warm pool (${engineConfig.affective_notification?.pool?.length ?? 0} messages)`} text={(engineConfig.affective_notification?.pool ?? []).map((m: string, i: number) => `${i + 1}. ${m}`).join('\n')} />
                                                             </>
                                                         )}
@@ -819,7 +820,9 @@ export const ProactiveSettingsModal: React.FC<ProactiveSettingsModalProps> = ({
                                     title="When and how"
                                     text={`Built ${engineConfig.memory?.when}. Model ${engineConfig.memory?.model}, temperature ${engineConfig.memory?.temperature}, at most ${engineConfig.memory?.max_events_per_conversation} events per conversation. ${engineConfig.language}.`}
                                 />
-                                <ReadOnlyBlock title="Memory prompt" text={engineConfig.memory?.prompt} />
+                                <ReadOnlyBlock title="Step 1: summary and events of each conversation (the record)" text={engineConfig.memory?.prompt} />
+                                <ReadOnlyBlock title="Step 2: the memory document" text={engineConfig.memory?.document} />
+                                <ReadOnlyBlock title="Prompt that keeps the memory document up to date" text={engineConfig.memory?.document_prompt} />
                                 <Typography variant="caption" color="textSecondary">
                                     Published by the engine on {String(engineConfig.published_at).slice(0, 16).replace('T', ' ')} UTC.
                                 </Typography>

@@ -6,11 +6,14 @@ and Affective): after a conversation is finished (the Finish button) or has been
 INACTIVITY_MINUTES, ONE LLM call writes
 
   * a short summary of the conversation (-> proactiveMemory.conversation_notes.<conversationId>)
-  * 0-5 scored personal events         (-> proactiveMemory.emotional_memories, same shape the
-                                          Affective notification and the chat context already read)
+  * 0-5 scored personal events         (-> proactiveMemory.emotional_memories)
+
+and a SECOND call brings the participant's memory document up to date (services/memory_document.py,
+docs/REVIEW.md D34 -> proactiveMemory.document). The summary and the events are the record of each
+conversation; the document is what the chat and the Affective notification read.
 
 The condition only decides how the memory is USED later; nothing here looks at it.
-The prompt is the one printed in the protocol, appendix A.2.
+The prompts are the ones printed in the protocol, appendix A.
 
 Progress lives on the conversation itself (metadata_conversations.memory_scan), so the pipeline
 needs no list of participants: it asks the database for conversations that are ready and not yet
@@ -32,7 +35,7 @@ from bson import ObjectId
 
 from zoneinfo import ZoneInfo
 
-from services import scan_progress
+from services import memory_document, scan_progress
 from services.schedule_utils import STUDY_TIMEZONE
 
 INACTIVITY_MINUTES = 30   # a conversation without a new message for this long counts as finished
@@ -45,6 +48,7 @@ BATCH_LIMIT = 25          # conversations per run (bounds LLM cost per cycle)
 DEFAULT_MEMORY_MODEL = "gpt-4.1"
 TEMPERATURE = 0
 MAX_TOKENS = 1200
+DOCUMENT_GIVE_UP_AFTER = 2  # failures of a conversation after which it is stored without the document step
 
 # The text of protocol appendix A.2. Change it there and here together.
 MEMORY_PROMPT = (
@@ -272,6 +276,36 @@ class _AlreadyDone(Exception):
     """Another run analysed these messages first; this run's results must not be stored."""
 
 
+class _DocumentMoved(Exception):
+    """Another run changed this participant's memory document meanwhile; nothing is stored, try again."""
+
+
+def _release(db, meta: dict, now: datetime) -> None:
+    """Give the conversation back at once (no back-off): it was not a failure."""
+    db["metadata_conversations"].update_one({"_id": meta["_id"]}, {"$set": {"memory_scan.lock_until": now}})
+
+
+def _document_guard(version: int) -> dict:
+    """The participant's document must still be the version this run read (compare-and-set)."""
+    if version:
+        return {"proactiveMemory.document.version": version}
+    return {"$or": [{"proactiveMemory.document": {"$exists": False}}, {"proactiveMemory.document.version": 0}]}
+
+
+def update_document(llm, document: dict, date: datetime, transcript: str, continued: bool,
+                    conv_id: str, now: datetime) -> dict:
+    """ONE model call: the changes this conversation makes to the memory document, applied in code."""
+    raw = llm.call_with_prompt(
+        system=memory_document.DOCUMENT_PROMPT,
+        user_content=memory_document.build_user_content(date, document, transcript, continued),
+        json_mode=True,
+        temperature=memory_document.TEMPERATURE,
+        max_tokens=memory_document.MAX_TOKENS,
+    )
+    changes = memory_document.parse_changes(raw)
+    return memory_document.apply_changes(document, changes, conv_id, date.date(), now.replace(microsecond=0).isoformat())
+
+
 def _in_transaction(db, fn):
     """
     Run fn(session) as ONE database transaction, so the memory and the progress mark are stored
@@ -285,7 +319,8 @@ def _in_transaction(db, fn):
         return session.with_transaction(fn)
 
 
-def _mark_scanned(db, meta: dict, now: datetime, newest: int, extra_events: int, expected: int, session=None) -> None:
+def _mark_scanned(db, meta: dict, now: datetime, newest: int, extra_events: int, expected: int, session=None,
+                  document_skipped: bool = False) -> None:
     """
     Record that the conversation was analysed up to message `newest`, ONLY if nobody did it since this
     run started (compare-and-set on the progress). Raises _AlreadyDone otherwise, which aborts the
@@ -306,6 +341,7 @@ def _mark_scanned(db, meta: dict, now: datetime, newest: int, extra_events: int,
             "memory_scan.scanned_at": now,
             "memory_scan.lock_until": now,
             "memory_scan.event_count": total,
+            **({"memory_scan.document_skipped": True} if document_skipped else {}),
         }},
         session=session,
     )
@@ -339,9 +375,10 @@ def process_conversation(db, llm, meta: dict, now: datetime) -> str:
         shown, first_new = new_part(messages, last_number)
         date = conversation_date(messages, now)
         previous = ((_user_notes(db, meta).get(conv_id) or {}).get("summary") or "") if last_number else ""
+        transcript = format_transcript(shown, first_new)
         raw = llm.call_with_prompt(
             system=MEMORY_PROMPT,
-            user_content=build_user_content(date, format_transcript(shown, first_new), previous),
+            user_content=build_user_content(date, transcript, previous),
             json_mode=True,
             temperature=TEMPERATURE,
             max_tokens=MAX_TOKENS,
@@ -349,6 +386,17 @@ def process_conversation(db, llm, meta: dict, now: datetime) -> str:
         summary, events = parse_result(raw)
 
         user_id = ObjectId(str(meta["userId"]))
+        # The memory document: read it now, ask for the changes, and store it only if nobody changed it
+        # meanwhile. If this step keeps failing, the conversation is stored without it (and marked), so
+        # that the summary and the events are never held back by it.
+        document = _user_document(db, user_id)
+        new_document = None
+        try:
+            new_document = update_document(llm, document, date, transcript, bool(last_number), conv_id, now)
+        except Exception as e:
+            if int(scan.get("failures") or 0) < DOCUMENT_GIVE_UP_AFTER:
+                raise
+            print(f"⚠️  memory pipeline, conversation {conv_id[:8]}: stored WITHOUT the memory document step: {e}")
         stored = _stored_keys(db, user_id)
         docs = make_event_docs(events, conv_id, date, now, stored)
         update: dict = {}
@@ -360,20 +408,36 @@ def process_conversation(db, llm, meta: dict, now: datetime) -> str:
             }}
         if docs:
             update["$push"] = {"proactiveMemory.emotional_memories": {"$each": docs}}
+        user_filter: dict = {"_id": user_id}
+        if new_document is not None:
+            update.setdefault("$set", {})["proactiveMemory.document"] = new_document
+            user_filter.update(_document_guard(document["version"]))
 
         def store(session):
             if update:
-                res = db["users"].update_one({"_id": user_id}, update, session=session)
+                res = db["users"].update_one(user_filter, update, session=session)
                 if res.matched_count != 1:
+                    if new_document is not None and db["users"].count_documents({"_id": user_id}, session=session):
+                        raise _DocumentMoved()
                     raise RuntimeError(f"participant {user_id} not found")
-            _mark_scanned(db, meta, now, newest, len(docs), last_number, session)
+            _mark_scanned(db, meta, now, newest, len(docs), last_number, session,
+                          document_skipped=new_document is None)
 
         _in_transaction(db, store)
-        print(f"🧠 memory: conversation {conv_id[:8]} -> {len(docs)} event(s), summary={'yes' if summary else 'no'}")
+        print(f"🧠 memory: conversation {conv_id[:8]} -> {len(docs)} event(s), summary={'yes' if summary else 'no'}, "
+              f"document={'v' + str(new_document['version']) if new_document else 'skipped'}")
         return "analysed"
     except _AlreadyDone:
         print(f"ℹ️  memory pipeline: conversation {conv_id[:8]} was analysed by another run; nothing stored twice")
         return "already_done"
+    except _DocumentMoved:
+        print(f"ℹ️  memory pipeline: the memory document of conversation {conv_id[:8]}'s participant changed "
+              f"meanwhile; nothing stored, it is read again in the next run")
+        try:
+            _release(db, meta, now)
+        except Exception as e2:
+            print(f"⚠️  memory pipeline could not release the conversation: {e2}")
+        return "locked"
     except Exception as e:
         print(f"⚠️  memory pipeline, conversation {conv_id[:8]}: {e}")
         try:
@@ -386,6 +450,11 @@ def process_conversation(db, llm, meta: dict, now: datetime) -> str:
 def _user_notes(db, meta: dict) -> dict:
     user = db["users"].find_one({"_id": ObjectId(str(meta["userId"]))}, {"proactiveMemory.conversation_notes": 1}) or {}
     return (user.get("proactiveMemory") or {}).get("conversation_notes") or {}
+
+
+def _user_document(db, user_id) -> dict:
+    user = db["users"].find_one({"_id": user_id}, {"proactiveMemory.document": 1}) or {}
+    return memory_document.usable((user.get("proactiveMemory") or {}).get("document"))
 
 
 def _stored_keys(db, user_id) -> set:

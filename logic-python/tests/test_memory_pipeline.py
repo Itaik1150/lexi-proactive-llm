@@ -69,16 +69,18 @@ class FakeDb(dict):
         self.client.start_session.return_value = self.session
 
 
-def make_db(messages, meta_scan=None, claim_ok=True, user_found=True, notes=None, stored=None):
+def make_db(messages, meta_scan=None, claim_ok=True, user_found=True, notes=None, stored=None, document=None):
     """A database double that records what the pipeline writes."""
     db = FakeDb()
     conversations = MagicMock()
     conversations.find.return_value.sort.return_value = messages
     users = MagicMock()
     users.find_one.side_effect = lambda flt, proj=None: {
-        "proactiveMemory": {"conversation_notes": notes or {}, "emotional_memories": stored or []}
+        "proactiveMemory": {"conversation_notes": notes or {}, "emotional_memories": stored or [],
+                            **({"document": document} if document else {})}
     }
     users.update_one.return_value = MagicMock(matched_count=1 if user_found else 0)
+    users.count_documents.return_value = 1 if user_found else 0
     metas = MagicMock()
     metas.update_one.return_value = MagicMock(modified_count=1 if claim_ok else 0, matched_count=1 if claim_ok else 0)
     db["conversations"], db["users"], db["metadata_conversations"] = conversations, users, metas
@@ -228,7 +230,7 @@ class OneConversation(unittest.TestCase):
         db, meta = make_db([msg(1, "hi")])
         llm = llm_returning(GOOD)
         mp.process_conversation(db, llm, meta, NOW)
-        kwargs = llm.call_with_prompt.call_args.kwargs
+        kwargs = llm.call_with_prompt.call_args_list[0].kwargs   # the first call writes the summary and the events
         self.assertEqual(kwargs["system"], mp.MEMORY_PROMPT)
         self.assertEqual(kwargs["temperature"], 0)
         self.assertTrue(kwargs["json_mode"])
@@ -280,7 +282,7 @@ class OneConversation(unittest.TestCase):
                            notes={str(CONV_ID): {"summary": "The user said hi."}})
         llm = llm_returning({"summary": "The user said hi, then that an exam went badly.", "events": []})
         self.assertEqual(mp.process_conversation(db, llm, meta, NOW), "analysed")
-        content = llm.call_with_prompt.call_args.kwargs["user_content"]
+        content = llm.call_with_prompt.call_args_list[0].kwargs["user_content"]
         self.assertIn("The user said hi.", content)
         self.assertIn("--- new messages start here ---", content)
         update = db["users"].update_one.call_args.args[1]
@@ -340,7 +342,7 @@ class ExactlyOnce(unittest.TestCase):
         mp.process_conversation(db, llm, meta, NOW)
         again = dict(meta, memory_scan={"last_message_number": 2, "event_count": 2})
         self.assertEqual(mp.process_conversation(db, llm, again, NOW), "nothing_new")
-        self.assertEqual(llm.call_with_prompt.call_count, 1)
+        self.assertEqual(llm.call_with_prompt.call_count, 2)   # summary + memory document, both in the first run only
 
 
 class SameForEveryCondition(unittest.TestCase):

@@ -12,7 +12,7 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 from heuristics import affective
-from services import engine_config, memory_pipeline, message_pools, random_schedule
+from services import engine_config, memory_document, memory_pipeline, message_pools, random_schedule
 
 
 class PublishedConfiguration(unittest.TestCase):
@@ -21,8 +21,10 @@ class PublishedConfiguration(unittest.TestCase):
 
     def test_it_carries_the_exact_prompts_the_code_uses(self):
         self.assertEqual(self.doc["memory"]["prompt"], memory_pipeline.MEMORY_PROMPT)
-        self.assertEqual(self.doc["affective_notification"]["event_prompt"], affective.EVENT_PROMPT)
-        self.assertEqual(self.doc["affective_notification"]["summary_prompt"], affective.SUMMARY_PROMPT)
+        self.assertEqual(self.doc["memory"]["document_prompt"], memory_document.DOCUMENT_PROMPT)
+        self.assertEqual(self.doc["affective_notification"]["before_prompt"], affective.BEFORE_PROMPT)
+        self.assertEqual(self.doc["affective_notification"]["after_prompt"], affective.AFTER_PROMPT)
+        self.assertEqual(self.doc["affective_notification"]["ongoing_prompt"], affective.ONGOING_PROMPT)
 
     def test_it_carries_the_exact_pools(self):
         self.assertEqual(self.doc["standard_notification"]["pool"], list(message_pools.STANDARD_POOL))

@@ -247,15 +247,15 @@ class AffectiveUndo(unittest.TestCase):
         h.username = "dana"
         return h, col
 
-    def test_gives_the_selected_memory_back_by_id(self):
+    def test_takes_the_recorded_question_back_by_id(self):
+        # D34: choosing an item records a question (proactiveMemory.document_asks); a failed send removes
+        # exactly that one, so the participant can still be asked about the item.
         h, col = self.make()
-        h._selected_memory_id = "abcdef1234567890"
+        h._ask_id = "abcdef1234567890"
         self.assertTrue(h.undo_selection())
-        kwargs = col.update_one.call_args.kwargs
-        self.assertEqual(kwargs["array_filters"], [{"elem.memory_id": "abcdef1234567890"}])
         self.assertEqual(col.update_one.call_args.args[1],
-                         {"$set": {"proactiveMemory.emotional_memories.$[elem].used": False}})
-        self.assertIsNone(h._selected_memory_id)
+                         {"$pull": {"proactiveMemory.document_asks": {"ask_id": "abcdef1234567890"}}})
+        self.assertIsNone(h._ask_id)
 
     def test_nothing_selected_means_nothing_to_undo(self):
         h, col = self.make()
