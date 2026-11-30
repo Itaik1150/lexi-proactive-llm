@@ -12,7 +12,7 @@ delete or rewrite something it was not asked about.
       items: [{id, kind, text, date, feeling, importance, status,
                first_said, last_said, conversations, history}]   things Lexi could ask about later
   }
-  proactiveMemory.document_asks = [{ask_id, item_id, on, phase}]  what Lexi asked in a notification
+  proactiveMemory.document_asks = [{ask_id, item_id, on, phase, for_date}]  what Lexi asked in a notification
 
 The document is the same for every condition. The chat of all three conditions reads it (Node:
 services/chatMemoryPrompt.ts). Only the Affective notification uses the items and the asks, through
@@ -65,13 +65,17 @@ DOCUMENT_PROMPT = (
     "For every item this conversation adds or changes, give:\n"
     "- id: the id of the existing item if the person talked about something that is already in the "
     "memory, even in other words; otherwise \"new\". Never create a second item for something that is "
-    "already there.\n"
+    "already there. A new occurrence of the same kind of thing (another exam, another trip, another "
+    "appointment) is a new item, not the old one: an event whose date has already passed cannot be the "
+    "one the person says is still to come. If the person said anything about an existing item, "
+    "also that nothing has changed or that it has not happened yet, return that item with its id and "
+    "the updated sentence.\n"
     "- kind: \"event\" or \"ongoing\".\n"
     "- text: ONE sentence, third person (\"The user ...\"), that says where the matter stands now, after "
     "this conversation. For an existing item, rewrite the sentence so that it keeps what was known "
     "and adds what is new (\"The user had a job interview at a bank; they said it went well and they "
-    "are waiting for an answer.\"). Do not write \"today\", \"tomorrow\", \"yesterday\" or weekday names in "
-    "the text; the date field carries the time.\n"
+    "are waiting for an answer.\"). Do not write \"today\", \"tomorrow\", \"yesterday\", weekday names or "
+    "dates in the text; the date field carries the time.\n"
     "- date: for an event, the calendar date it happens or happened (YYYY-MM-DD), worked out from the "
     "conversation date. null if the person did not say when; never take a date from another line. "
     "For an ongoing item, null.\n"
@@ -162,8 +166,12 @@ def timing(day, today) -> str:
 
 # ── What the model sees, and reading its answer ──────────────────────────────
 
-def render_for_model(doc: dict) -> str:
-    """The memory as it is now, with the ids the model refers to."""
+def render_for_model(doc: dict, on=None) -> str:
+    """
+    The memory as it is now, with the ids the model refers to. With `on` (the date of the conversation
+    being read), every dated event also says how that date relates to it ("16 days ago"), so that an
+    event that is over is not taken for one that is still to come.
+    """
     doc = usable(doc)
     lines = ["ABOUT:"]
     lines += [f"[{a['id']}] {a['text']}" for a in doc["about"]] or ["(nothing yet)"]
@@ -171,7 +179,8 @@ def render_for_model(doc: dict) -> str:
     for item in doc["items"]:
         parts = [item.get("kind") or "ongoing"]
         if item.get("date"):
-            parts.append(str(item["date"]))
+            when = timing(item["date"], on) if on else ""
+            parts.append(f"{item['date']} ({when})" if when else str(item["date"]))
         parts += [item.get("status") or "open", str(item["text"])]
         if item.get("last_said"):
             parts.append(f"last mentioned {item['last_said']}")
@@ -184,7 +193,7 @@ def render_for_model(doc: dict) -> str:
 def build_user_content(conversation_date: datetime, doc: dict, transcript: str, continued: bool = False) -> str:
     parts = [
         f"Conversation date: {conversation_date.strftime('%Y-%m-%d (%A)')}",
-        "Memory now:\n" + render_for_model(doc),
+        "Memory now:\n" + render_for_model(doc, conversation_date),
     ]
     if continued:
         parts.append("This conversation continued after it was first read. The lines before the marker were "
@@ -280,12 +289,14 @@ def apply_changes(doc: dict, changes: dict, conversation_id: str, conversation_d
             items_by_id[item["id"]] = item
             by_text[_normal(item["text"])] = item
             continue
-        if _normal(existing["text"]) != _normal(entry["text"]):
-            existing.setdefault("history", []).append({"on": existing.get("last_said"), "text": existing["text"]})
+        # a date once known is not lost because the model left it out this time
+        new_date = entry["date"] or (existing.get("date") if entry["kind"] == "event" else None)
+        if _normal(existing["text"]) != _normal(entry["text"]) or new_date != existing.get("date"):
+            existing.setdefault("history", []).append(
+                {"on": existing.get("last_said"), "text": existing["text"], "date": existing.get("date")})
             existing["text"] = entry["text"]
         existing["kind"] = entry["kind"]
-        # a date once known is not lost because the model left it out this time
-        existing["date"] = entry["date"] or (existing.get("date") if entry["kind"] == "event" else None)
+        existing["date"] = new_date
         existing["feeling"] = entry["feeling"] or existing.get("feeling")
         existing["importance"] = entry["importance"]
         existing["status"] = entry["status"]
@@ -342,10 +353,13 @@ def choose_item(doc: dict, asks, today) -> Optional[Tuple[dict, str]]:
         last_said = to_day(item.get("last_said"))
         level = phase = None
         if item.get("kind") == "event" and day:
+            # A question belongs to the date the event had when it was asked: an event that was moved, or
+            # that the model re-used for a new occurrence, can be asked about again for its new date.
+            phases = {a.get("phase") for a in asked if a.get("for_date", item["date"]) == item["date"]}
             ahead = (day - today).days
-            if 0 <= ahead <= 1 and not any(a.get("phase") == "before" for a in asked):
+            if 0 <= ahead <= 1 and "before" not in phases:
                 level, phase = 1, "before"
-            elif 1 <= -ahead <= FOLLOW_UP_DAYS and not any(a.get("phase") == "after" for a in asked):
+            elif 1 <= -ahead <= FOLLOW_UP_DAYS and "after" not in phases:
                 level, phase = 2, "after"
         elif item.get("kind") == "event":
             # an event without a date: one question, while it is still fresh

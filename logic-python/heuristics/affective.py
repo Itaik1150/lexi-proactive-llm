@@ -158,7 +158,7 @@ class AffectiveHeuristic(BaseHeuristic):
         choice = memory_document.choose_item(document, asks, today)
         if choice is not None:
             item, phase = choice
-            self._record_ask(item["id"], today, phase)
+            self._record_ask(item, today, phase)
             text = self._write(PROMPTS[phase], self._item_content(item, phase, today, document, asks))
             if text:
                 self.message_source = "ongoing" if phase == "ongoing" else "event"
@@ -180,7 +180,7 @@ class AffectiveHeuristic(BaseHeuristic):
 
     # ── State ────────────────────────────────────────────────────────────────
 
-    def _record_ask(self, item_id: str, today: date, phase: str) -> None:
+    def _record_ask(self, item: dict, today: date, phase: str) -> None:
         """Record the question the moment the item is chosen, so a parallel run cannot choose it too."""
         ask_id = str(_ObjectId())
         try:
@@ -188,7 +188,8 @@ class AffectiveHeuristic(BaseHeuristic):
                 self.mongodb_client.db[self.mongodb_client.users_collection].update_one(
                     {"_id": _ObjectId(self.user_id)},
                     {"$push": {"proactiveMemory.document_asks": {
-                        "ask_id": ask_id, "item_id": item_id, "on": today.isoformat(), "phase": phase,
+                        "ask_id": ask_id, "item_id": item["id"], "on": today.isoformat(), "phase": phase,
+                        "for_date": item.get("date"),   # the date the event had when Lexi asked
                     }}},
                 )
                 self._ask_id = ask_id

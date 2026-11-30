@@ -38,7 +38,9 @@ class ThePrompt(unittest.TestCase):
         p = md.DOCUMENT_PROMPT
         for part in ("Return only the changes", "Use only what the person said", "Never invent",
                      "Do not infer or speculate", "Never create a second item",
-                     "Do not write \"today\", \"tomorrow\", \"yesterday\" or weekday names",
+                     "Do not write \"today\", \"tomorrow\", \"yesterday\", weekday names or dates",
+                     "A new occurrence of the same kind of thing", "also that nothing has changed",
+                     "an event whose date has already passed cannot be the one the person says is still to come",
                      "never take a date from another line", "\"settled\"", "At most 5 items"):
             self.assertIn(part, p)
 
@@ -50,7 +52,7 @@ class ThePrompt(unittest.TestCase):
         self.assertIn("Conversation date: 2026-11-24 (Tuesday)", content)
         self.assertIn("[a1] Has a dog called Rex.", content)
         self.assertIn("ongoing | open | The user is writing a thesis. | last mentioned 2026-11-23", content)
-        self.assertIn("event | 2026-11-26 | open | The user has an exam.", content)
+        self.assertIn("event | 2026-11-26 (in 2 days) | open | The user has an exam.", content)
         self.assertIn("Transcript:\nParticipant: hi", content)
 
     def test_an_empty_memory_is_shown_as_empty(self):
@@ -114,7 +116,7 @@ class ApplyingChanges(unittest.TestCase):
         item = doc["items"][0]
         self.assertEqual(len(doc["items"]), 1)
         self.assertTrue(item["text"].endswith("not talked again yet."))
-        self.assertEqual(item["history"], [{"on": DAY, "text": "The user started talking to someone new."}])
+        self.assertEqual(item["history"], [{"on": DAY, "text": "The user started talking to someone new.", "date": None}])
         self.assertEqual((item["first_said"], item["last_said"], item["conversations"]), (DAY, "2026-11-25", ["c1", "c2"]))
         self.assertEqual(doc["version"], 2)
 
@@ -132,6 +134,14 @@ class ApplyingChanges(unittest.TestCase):
         tid = doc["items"][0]["id"]
         doc = applied(doc, [change("The user has an exam and feels ready.", id=tid, kind="event", date=None)], conv="c2")
         self.assertEqual(doc["items"][0]["date"], "2026-11-26")
+
+    def test_an_event_that_is_moved_keeps_its_earlier_date_in_the_history(self):
+        doc = applied(md.empty(), [change("The user has an exam.", kind="event", date="2026-10-27")])
+        tid = doc["items"][0]["id"]
+        doc = applied(doc, [change("The user has an exam.", id=tid, kind="event", date="2026-11-13")], conv="c2")
+        item = doc["items"][0]
+        self.assertEqual(item["date"], "2026-11-13")
+        self.assertEqual(item["history"][-1]["date"], "2026-10-27")
 
     def test_an_item_can_be_settled_and_nothing_is_ever_removed(self):
         doc = applied(md.empty(), [change("The user has an exam.", kind="event", date="2026-11-22"),

@@ -43,8 +43,8 @@ def doc(*items, about=()):
             "items": list(items)}
 
 
-def ask(iid, on, phase="ongoing"):
-    return {"ask_id": f"k-{iid}-{on}", "item_id": iid, "on": on, "phase": phase}
+def ask(iid, on, phase="ongoing", **extra):
+    return {"ask_id": f"k-{iid}-{on}", "item_id": iid, "on": on, "phase": phase, **extra}
 
 
 def chosen(document, asks=()):
@@ -73,6 +73,14 @@ class ChoosingTheItem(unittest.TestCase):
         self.assertEqual(chosen(doc(item("exam", "event", date=day(-1))), [ask("exam", day(-2), "before")]),
                          ("exam", "after"))
         self.assertIsNone(chosen(doc(item("exam", "event", date=day(-2))), [ask("exam", day(-1), "after")]))
+
+    def test_an_event_that_got_a_new_date_can_be_asked_about_again(self):
+        # the exam of 20 days ago was asked about before and after; the item now carries a new exam, tomorrow
+        old = day(-20)
+        asks = [ask("exam", day(-21), "before", for_date=old), ask("exam", day(-19), "after", for_date=old)]
+        self.assertEqual(chosen(doc(item("exam", "event", date=day(1))), asks), ("exam", "before"))
+        asks.append(ask("exam", day(0), "before", for_date=day(1)))
+        self.assertIsNone(chosen(doc(item("exam", "event", date=day(1))), asks), "but not twice for the new date")
 
     def test_what_the_person_already_told_about_is_never_asked(self):
         self.assertIsNone(chosen(doc(item("bbq", "event", date=day(-1), status="settled"))))
@@ -225,7 +233,8 @@ class AffectiveSources(unittest.TestCase):
         h.get_proactive_message()
         pushed = [w["$push"]["proactiveMemory.document_asks"] for w in user_writes(h) if "$push" in w]
         self.assertEqual(len(pushed), 1)
-        self.assertEqual((pushed[0]["item_id"], pushed[0]["on"], pushed[0]["phase"]), ("exam", TODAY.isoformat(), "after"))
+        self.assertEqual((pushed[0]["item_id"], pushed[0]["on"], pushed[0]["phase"], pushed[0]["for_date"]),
+                         ("exam", TODAY.isoformat(), "after", day(-1)))
 
     def test_something_coming_up_uses_the_before_prompt(self):
         h = affective({"document": doc(item("trip", "event", date=day(1)))}, ["Have a great trip tomorrow, Dana!"])
