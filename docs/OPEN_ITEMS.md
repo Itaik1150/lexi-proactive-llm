@@ -19,6 +19,12 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 - [ ] Check the first names in the five new references (written from memory)
 - [ ] For Guy: a named measure behind RQ5 ("relationship with the agent"); keep or drop the term "Reactance Trade-off"; one sentence on safety handling
 
+## 2b. Decided on 7 Dec while finishing the paper
+
+- [ ] The paper says all three functions (chat, memory, notifications) will use OpenAI's GPT-6 Luna. The live system still runs GPT-4o (chat, notifications) and GPT-4.1 (memory). Switch, then re-run `tools/check_memory_scenarios.py` and a replay before the study: the prompts were only validated on GPT-4.1
+- [ ] The paper says the proactive conditions answer a question about the notification that opened a conversation (in the short survey after it): not built
+- [ ] The paper says the mid-study questionnaire tracks loneliness twice a week in all three conditions: decide the rest of its content
+
 ## 3. Memory document (point 1 of the closing plan) — built and live, these are still open
 
 - [ ] Owner reads the replay reports in `docs/private/` and accepts the additions made beyond the approved prompt
