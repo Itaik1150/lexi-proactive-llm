@@ -2,6 +2,7 @@
  * The study site wired to the real database (the service itself takes everything from outside,
  * see studySite.service.ts).
  */
+import { WEB_MODE } from './webMode';
 import mongoose from 'mongoose';
 import { ExperimentsModel } from '../models/ExperimentsModel';
 import { UsersModel } from '../models/UsersModel';
@@ -10,7 +11,6 @@ import { usersService } from '../services/users.service';
 import { AccountDetails, Arm, createStudySiteService } from './studySite.service';
 import { getWaves } from './waves';
 
-export const WEB_MODE = 'web';
 
 /** A condition sends notifications when its engine is on and something other than "reactive" can be drawn. */
 export const sendsNotifications = (experiment: Pick<IExperiment, 'experimentFeatures'>): boolean => {
@@ -84,3 +84,5 @@ export const studySiteService = createStudySiteService({
     createAccount,
     toUserId: (id) => new mongoose.Types.ObjectId(id),
 });
+
+export { WEB_MODE };

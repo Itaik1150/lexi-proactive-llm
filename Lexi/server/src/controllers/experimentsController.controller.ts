@@ -8,6 +8,7 @@ import { usersService } from '../services/users.service';
 import { matchCurrentDevice, publicExperimentInfoFor } from '../services/sessionMatching';
 import { getClientIp } from '../utils/clientIp';
 import { requestHandler } from '../utils/requestHandler';
+import { isWebStudy } from '../study/webMode';
 
 // Strip IPv4-mapped IPv6 prefix so ::ffff:1.2.3.4 and 1.2.3.4 match.
 
@@ -50,7 +51,13 @@ class ExperimentsController {
     getExperimentContent = requestHandler(async (req: Request, res: Response) => {
         const experimentId = req.params.id as string;
         const experiment = await experimentsService.getExperiment(experimentId);
-        res.status(200).send({ content: experiment.displaySettings, isActive: experiment.isActive });
+        // studySite: questionnaires are on the study site, so the app shows no login or welcome page.
+        // The same for every condition of a study, so it says nothing about the condition.
+        res.status(200).send({
+            content: experiment.displaySettings,
+            isActive: experiment.isActive,
+            studySite: isWebStudy(experiment.studySettings),
+        });
     });
 
     createExperiment = requestHandler(async (req: Request, res: Response) => {

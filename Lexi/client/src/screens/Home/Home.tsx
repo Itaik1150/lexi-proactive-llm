@@ -1,5 +1,5 @@
 import { setActiveUser } from '@DAL/redux/reducers/activeUserReducer';
-import { createConversation } from '@DAL/server-requests/conversations';
+import { createConversation, getCurrentConversation } from '@DAL/server-requests/conversations';
 import { getExperimentContent, updateExperimentDisplaySettings } from '@DAL/server-requests/experiments';
 import { logout } from '@DAL/server-requests/users';
 import { Pages } from '@app/App';
@@ -28,6 +28,9 @@ import {
     TitleContent,
     TitleTextField,
 } from './Home.s';
+
+// Web mode: a second run of the opening step (a re-mount) must not start a second conversation.
+let openingChat = false;
 
 const Home: React.FC = () => {
     const { activeUser } = useActiveUser();
@@ -58,8 +61,31 @@ const Home: React.FC = () => {
         }
         
         try {
-            const { content, isActive } = await getExperimentContent(experimentId);
+            const { content, isActive, studySite } = await getExperimentContent(experimentId);
             setExperimentContent(content);
+            // Web mode (questionnaires on the study site): no welcome page. The app opens the chat:
+            // the conversation of this sitting if there is one, otherwise a new one.
+            if (studySite && isActive && activeUser && !activeUser.isAdmin && !openingChat) {
+                openingChat = true;
+                try {
+                    const conversationId =
+                        (await getCurrentConversation(experimentId)) ||
+                        (await createConversation(activeUser._id, activeUser.numberOfConversations, experimentId));
+                    navigate(
+                        Pages.EXPERIMENT_CONVERSATION.replace(':experimentId', experimentId).replace(
+                            ':conversationId',
+                            conversationId,
+                        ),
+                        { replace: true },
+                    );
+                    return;
+                } catch (err) {
+                    // Could not open a chat: show the page with the Start button instead.
+                    console.warn('[Home] could not open the chat directly', err);
+                } finally {
+                    openingChat = false;
+                }
+            }
             if (!isActive) {
                 if (activeUser.isAdmin) {
                     openSnackbar('Experiment is not active', SnackbarStatus.WARNING);

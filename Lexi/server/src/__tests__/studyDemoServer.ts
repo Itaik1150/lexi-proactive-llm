@@ -14,12 +14,14 @@
  *     http://localhost:5000/demo/arm/proactive    new participants get a condition with notifications (default)
  *     http://localhost:5000/demo/pair/<code>      what the app does when it opens with the one-time code
  *     http://localhost:5000/demo/day/4            jumps to study day 4 and adds two notifications to ask about
+ *     http://localhost:5000/demo/signout          back to the researcher (after the app page signed in as a participant)
  * This file is never part of the deployed server.
  */
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { createStudyRouter } from '../study/studyRouter';
 import { Arm, createStudySiteService } from '../study/studySite.service';
 import { makeDb } from './fakeDb';
@@ -74,8 +76,34 @@ app.use(bodyParser.json());
 app.use(cors({ origin: ['http://localhost:3000', 'http://127.0.0.1:3000'], credentials: true }));
 app.use(cookieParser());
 
-// Whoever opens the client is a researcher here, so the preview needs no login.
-app.get('/users/user', (req, res) => res.json({ _id: 'demo-researcher', username: 'researcher', isAdmin: true }));
+// Whoever opens the client is a researcher here, so the preview needs no login. After the app page
+// (/pair/<code>) signed in, the browser is that participant, as the app would be.
+const signedInParticipant = (req: express.Request) => {
+    try {
+        const decoded = jwt.verify(req.cookies?.token, process.env.JWT_SECRET_KEY) as jwt.JwtPayload;
+        return cols.users.docs.find((u) => String(u._id) === String(decoded.id)) || null;
+    } catch (error) {
+        return null;
+    }
+};
+app.get('/users/user', (req, res) => {
+    const user = signedInParticipant(req);
+    if (!user) return res.json({ _id: 'demo-researcher', username: 'researcher', isAdmin: true });
+    return res.json({
+        _id: user._id,
+        username: user.username,
+        experimentId: user.experimentId,
+        isAdmin: false,
+        numberOfConversations: 0,
+    });
+});
+app.get('/demo/signout', (req, res) =>
+    res.clearCookie('token').send('Signed out: this browser is the researcher again.'),
+);
+// The few answers the app asks for on its way into a chat (there is no chat in this demo).
+app.get('/experiments/:id/content', (req, res) => res.json({ content: {}, isActive: true, studySite: true }));
+app.get('/conversations/current', (req, res) => res.json({ conversationId: null }));
+app.get('/users/study-status', (req, res) => res.json(null));
 app.use(
     '/study',
     createStudyRouter(service, (req, res, next) => next()),

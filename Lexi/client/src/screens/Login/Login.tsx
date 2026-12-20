@@ -1,11 +1,13 @@
 // Login.tsx
 import { LoginForm } from '@components/forms/LoginForm';
 import { RegisterForm } from '@components/forms/RegisterForm';
+import LoadingPage from '@components/common/LoadingPage';
 import { useExperimentId } from '@hooks/useExperimentId';
+import useStudySite from '@hooks/useStudySite';
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import theme from '@root/Theme';
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { DividerButtonsContainer, FormSide, FormTypeButton, MainContainer } from './Login.s';
 
 const DEMO_EXPERIMENT_ID = '6a32e516d3d79d396942bff3';
@@ -19,6 +21,11 @@ const Login: React.FC = () => {
     const [showFormTypeButtons, setShowFormTypeButtons] = useState(true);
     const experimentId = useExperimentId();
     const isDemo = experimentId === DEMO_EXPERIMENT_ID;
+    // Web mode: no sign-up or login in the app. The app is connected with a one-time code
+    // from the study site, so a participant who is not signed in is sent to the code page.
+    const studySite = useStudySite(isAdminPage ? undefined : experimentId);
+    if (studySite === null) return <LoadingPage />;
+    if (studySite) return <Navigate to="/pair" replace />;
 
     return (
         <MainContainer>

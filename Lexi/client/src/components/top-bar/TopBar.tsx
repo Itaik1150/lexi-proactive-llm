@@ -1,3 +1,4 @@
+import useStudySite from '@hooks/useStudySite';
 import { setActiveUser } from '@DAL/redux/reducers/activeUserReducer';
 import { logout } from '@DAL/server-requests/users';
 import { Pages } from '@app/App';
@@ -9,7 +10,7 @@ import { Box, IconButton, Menu, MenuItem, useMediaQuery } from '@mui/material';
 import theme from '@root/Theme';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { LogoutButton, StyledAppBar, StyledToolBar } from './TopBar.s';
 
 interface TopBarProps {
@@ -22,6 +23,8 @@ const TopBar: React.FC<TopBarProps> = (props) => {
     const location = useLocation();
     const dispatch = useDispatch();
     const { activeUser } = useActiveUser();
+    // Web mode: the app has no login page, so a participant gets no Logout button.
+    const studySite = useStudySite(useParams().experimentId);
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isLargerThanLaptop = useMediaQuery(theme.breakpoints.up('xl'));
     const [anchorEl, setAnchorEl] = useState(null);
@@ -103,7 +106,7 @@ const TopBar: React.FC<TopBarProps> = (props) => {
                             <GitHubIcon style={{ fontSize: isLargerThanLaptop ? 40 : 28 }} />
                         </IconButton>
                     )}
-                    {activeUser && !activeUser.isAdmin && !/\/e\/.+\/c\/.+/.test(location.pathname) && (
+                    {activeUser && !activeUser.isAdmin && !studySite && !/\/e\/.+\/c\/.+/.test(location.pathname) && (
                         <LogoutButton size="small" variant="outlined" onClick={handleLogout}>
                             Logout
                         </LogoutButton>

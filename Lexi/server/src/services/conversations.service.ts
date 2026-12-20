@@ -1,3 +1,4 @@
+import { conversationToResume } from './conversationResume';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { OpenAI } from 'openai';
@@ -153,6 +154,17 @@ class ConversationsService {
         const res = await this.updateConversationMetadata(conversationId, saveField);
 
         return res;
+    };
+
+    /** The participant's most recent conversation, if it is still the same sitting; else null. */
+    getConversationToResume = async (userId: string, experimentId: string, now: Date): Promise<string | null> => {
+        const latest = await MetadataConversationsModel.findOne(
+            { userId: String(userId), experimentId: String(experimentId) },
+            { _id: 1, isFinished: 1, lastMessageDate: 1 },
+        )
+            .sort({ lastMessageDate: -1 })
+            .lean();
+        return conversationToResume(latest as any, now);
     };
 
     getConversationMetadata = async (conversationId: string): Promise<any> => {

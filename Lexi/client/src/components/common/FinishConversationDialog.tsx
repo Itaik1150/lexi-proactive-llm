@@ -15,6 +15,7 @@ import { finishConversation } from '../../DAL/server-requests/conversations';
 import { Pages } from '../../app/App';
 import useActiveUser from '../../hooks/useActiveUser';
 import { useConversationId } from '../../hooks/useConversationId';
+import useStudySite from '../../hooks/useStudySite';
 import { ConversationForm } from '../forms/conversation-form/ConversationForm';
 
 const FinishConversationDialog = ({ open, setIsOpen, questionnaireLink, form }) => {
@@ -24,6 +25,8 @@ const FinishConversationDialog = ({ open, setIsOpen, questionnaireLink, form }) 
     const experimentId = useExperimentId();
     const conversationId = useConversationId();
     const navigate = useNavigate();
+    // Web mode: there is no home page and no login, so no username to remember.
+    const studySite = useStudySite(experimentId);
 
     const handleYes = () => {
         if (form) {
@@ -87,9 +90,11 @@ const FinishConversationDialog = ({ open, setIsOpen, questionnaireLink, form }) 
                     <DialogContentText color={'black'} sx={{ fontSize: '1.1rem', fontWeight: 500 }}>
                         Thank you for completing the conversation
                     </DialogContentText>
-                    <DialogContentText color={'black'}>
-                        Your username is <b>{activeUser.username}</b>, continue with it in the rest of the study.
-                    </DialogContentText>
+                    {!studySite && (
+                        <DialogContentText color={'black'}>
+                            Your username is <b>{activeUser.username}</b>, continue with it in the rest of the study.
+                        </DialogContentText>
+                    )}
                     <Button
                         variant="contained"
                         onClick={() => {
@@ -97,7 +102,7 @@ const FinishConversationDialog = ({ open, setIsOpen, questionnaireLink, form }) 
                             setIsOpen(false);
                         }}
                     >
-                        Back to Home
+                        {studySite ? 'Start a new conversation' : 'Back to Home'}
                     </Button>
                 </DialogContent>
             ) : null}

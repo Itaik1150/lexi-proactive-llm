@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { requireUser } from '../utils/authMiddleware';
 import { convesationsController } from '../controllers/conversationsController.controller';
 
 export const conversationsRouter = () => {
     const router = Router();
+    router.get('/current', requireUser, convesationsController.currentConversation);
     router.get('/conversation', convesationsController.getConversation);
     router.post('/message', convesationsController.message);
     router.get('/message/stream', convesationsController.streamMessage);

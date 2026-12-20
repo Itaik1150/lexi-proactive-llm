@@ -84,6 +84,17 @@ export const createConversation = async (
     }
 };
 
+/**
+ * The conversation to reopen for the signed-in participant (their latest one, if it is not finished
+ * and was active in the last half hour), or null when a new one should be started.
+ */
+export const getCurrentConversation = async (experimentId: string): Promise<string | null> => {
+    const response = await axiosInstance.get(
+        `/${ApiPaths.CONVERSATIONS_PATH}/current?experimentId=${encodeURIComponent(experimentId)}`,
+    );
+    return response.data?.conversationId || null;
+};
+
 /** P7: tells the server that this conversation was opened by tapping its notification. Never throws. */
 export const reportNotificationTapped = async (conversationId: string): Promise<void> => {
     try {

@@ -8,6 +8,7 @@ import { Request, Response } from 'express';
 import { loginCookieConfig } from '../utils/loginCookie';
 import { usersService } from '../services/users.service';
 import { requestHandler } from '../utils/requestHandler';
+import { isWebStudy } from '../study/webMode';
 
 const cookieConfig = loginCookieConfig;
 
@@ -15,6 +16,11 @@ class UsersController {
     createUser = requestHandler(
         async (req: Request, res: Response) => {
             const { userInfo, experimentId, fcmToken } = req.body;
+            // Web mode: the account is made by the study site (after consent and the first
+            // questionnaire), never by a sign-up form.
+            if (isWebStudy((await experimentsService.getExperiment(experimentId))?.studySettings)) {
+                throw Object.assign(new Error('Sign-up for this study is on the study website'), { code: 403 });
+            }
             const { user, token } = await usersService.createUser(userInfo, experimentId, fcmToken);
 
             // Prolific (P5): link the new account to the participant who opened the study link from
@@ -45,6 +51,15 @@ class UsersController {
         async (req: Request, res: Response) => {
             const { username, userPassword, experimentId } = req.body;
             const { token, user } = await usersService.login(username, experimentId, userPassword);
+
+            // Web mode: a participant's app is signed in with a one-time code from the study site.
+            // A nickname alone must not open their account.
+            if (!user.isAdmin && user.experimentId) {
+                const experiment = await experimentsService.getExperiment(String(user.experimentId));
+                if (isWebStudy(experiment?.studySettings)) {
+                    throw Object.assign(new Error('Invalid User Name'), { code: 401 });
+                }
+            }
 
             res.cookie('token', token, cookieConfig);
             res.status(200).send({ token, user });
@@ -107,6 +122,8 @@ class UsersController {
         const user = await usersService.getUserById(userId);
         if (!user || user.isAdmin) return null;
         const experiment = await experimentsService.getExperiment(String(user.experimentId));
+        // Web mode: completion codes and questionnaires are on the study site, none in the app.
+        if (isWebStudy(experiment?.studySettings)) return null;
         const status = studyStatus(user, experiment?.studySettings, new Date());
         return { user, status };
     };
@@ -120,13 +137,18 @@ class UsersController {
         }
         const { status } = loaded;
         const endSurveyForm =
-            status.endSurveyDue && status.endSurveyFormId ? await formsService.getForm(status.endSurveyFormId) : null;
+            status.endSurveyDue && status.endSurveyFormId
+                ? await formsService.getForm(status.endSurveyFormId)
+                : null;
         res.status(200).json({ ...status, endSurveyForm });
     });
 
     /** The participant confirms that they submitted the onboarding completion code on Prolific. */
     ackOnboardingCode = requestHandler(async (req: Request, res: Response) => {
-        await UsersModel.updateOne({ _id: res.locals.userId }, { $set: { 'study.onboardingCodeAckAt': new Date() } });
+        await UsersModel.updateOne(
+            { _id: res.locals.userId },
+            { $set: { 'study.onboardingCodeAckAt': new Date() } },
+        );
         res.status(200).send();
     });
 
@@ -146,7 +168,7 @@ class UsersController {
 
     /** The logged-in participant typed their Prolific id (asked when it could not be linked automatically). */
     linkProlificId = requestHandler(async (req: Request, res: Response) => {
-        const userId: string = res.locals.userId;
+        const { userId } = res.locals;
         const user = await usersService.getUserById(userId);
         if (!user) {
             res.status(401).json({ message: 'Not authenticated' });
@@ -168,7 +190,7 @@ class UsersController {
         return requestHandler(
             async (req: Request, res: Response) => {
                 const { userId: claimedUserId, fcmToken } = req.body;
-                const userId: string = res.locals.userId;
+                const { userId } = res.locals;
 
                 if (!fcmToken) {
                     const error = new Error('fcmToken is required');

@@ -197,6 +197,8 @@ export interface NewUserInfoType {
 export interface ExperimentContentType {
     content: DisplaySettings;
     isActive: boolean;
+    /** Questionnaires are on the study site: the app shows no login or welcome page. */
+    studySite?: boolean;
 }
 
 export interface FormType {

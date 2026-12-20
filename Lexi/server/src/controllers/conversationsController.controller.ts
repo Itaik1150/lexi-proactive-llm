@@ -116,6 +116,24 @@ class ConvesationsController {
         },
     );
 
+    /**
+     * The conversation the app should reopen for the signed-in participant, or null to start a
+     * new one (see services/conversationResume.ts). The participant is taken from the login cookie.
+     */
+    currentConversation = requestHandler(async (req: Request, res: Response) => {
+        const experimentId = String(req.query.experimentId || '');
+        if (!mongoose.Types.ObjectId.isValid(experimentId)) {
+            res.status(400).json({ message: 'Invalid experimentId' });
+            return;
+        }
+        const conversationId = await conversationsService.getConversationToResume(
+            res.locals.userId,
+            experimentId,
+            new Date(),
+        );
+        res.status(200).json({ conversationId });
+    });
+
     getConversation = requestHandler(async (req: Request, res: Response) => {
         const conversationId = req.query.conversationId as string;
 
