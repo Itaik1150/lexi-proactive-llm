@@ -73,6 +73,15 @@ That gives you real denominators: how often participants were reached, skipped, 
 | `users` | `experimentId`, `isProactive`, `language`, `proactiveMemory.*` (`emotional_memories[]` events with score, reason and dates; `conversation_notes{}` dated summaries; `document` the memory document: `about[]` facts and `items[]` with kind, text, date, feeling, importance, status, first and last mention, source conversations and the history of earlier wordings; `document_asks[]` every question Lexi asked in a notification: item, day, before / after / ongoing) |
 | `experiments` | `experimentFeatures.proactiveSettings.*` — the configuration each participant was under |
 
+### Questionnaire answers from the study site (`study_responses`)
+
+One document per participant per questionnaire: `pid` (Prolific ID), `wave` (`baseline`, `checkin1`…`checkin5`, `end`, and `consent`), `questionnaire` and its `version`, `experimentId`, `userId`, `studyDay` (1 = the calendar day, UK time, on which the account was made), `startedAt`, `submittedAt`, and `answers` keyed by item (`ddi_1`, `uls_3`, `notif_answered_timing`, …). Item keys never change; the wording behind a key at a given `version` is in `Lexi/server/src/study/questionnaires/`.
+
+The easiest way to get them is the file from `/study/preview` ("Download all answers"): one row per answer, with
+`value` (what the participant chose), `value_scored` (for reverse-scored items: points + 1 − value; average `value_scored` where it is filled and `value` elsewhere), `attention` (pass or fail for an attention check, which is left out of every score), and for a question about a notification `notification_attempt_id`, which equals `proactive_logs.attempt_id`, so each rating can be joined with the heuristic, the text and the time of that notification. Text answers that begin with `=`, `+`, `-` or `@` have a leading space in the file (so a spreadsheet does not read them as a formula): trim it.
+
+Pitfalls: a questionnaire that was started and not sent in has no `submitted_at`; decide whether to use it. Loneliness in the check-ins asks about the last three days. The Reactive condition has no notification rows by design, and a proactive participant has none in a check-in when no notification was sent since the previous one.
+
 Recommended indexes (run once in Atlas / `mongosh`; they speed up the daily-quota count and the funnel stamps):
 ```js
 db.proactive_logs.createIndex({ user_id: 1, timestamp: -1 })

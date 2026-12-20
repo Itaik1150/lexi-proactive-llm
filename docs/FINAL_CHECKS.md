@@ -89,6 +89,26 @@ Status: ⬜ not checked yet · ✅ passed · ❌ failed (with a note).
 | H11 | The participation view shows the right numbers | compare one participant's row with their conversations and `proactive_logs`; download the CSV | owner + Claude | ⬜ |
 | H12 | The same study settings (codes, forms, 14 days) are entered in all three experiments | Claude compares the three experiment documents (with E1) | Claude | ⬜ |
 
+## S. Study site: questionnaires outside the app (D33 point 2, built 20 Dec)
+
+To do after the push and after the three experiments are in web mode. Unit tests cover the rules
+(114 server tests, 21 Android tests); these are the things that must be seen on real devices.
+
+| # | Check | How | Who | Status |
+|---|---|---|---|---|
+| S1 | The researcher's preview shows every questionnaire | sign in as researcher, open `/study/preview`, then each questionnaire "as a participant" and "on one page" | owner | ⬜ |
+| S2 | A new participant goes consent → first questionnaire → account → "get Lexi on your phone" | on a computer open `/study?PROLIFIC_PID=<24-character test id>`; answer everything | owner | ⬜ |
+| S3 | The QR code brings the phone to the download page and "Open Lexi" opens the app signed in, straight in a chat | scan with the phone camera, install version 1.6, press "Open Lexi"; no sign-up, login or welcome page appears; the app's information page says 1.6 | owner | ⬜ |
+| S4 | The first completion code appears on the computer only after the app opened | watch the page on the computer while doing S3 | owner | ⬜ |
+| S5 | The typed code works when the button does not | open the app from the phone's app list before pressing "Open Lexi", type the 8 characters | owner | ⬜ |
+| S6 | A code works once and a new one cancels the old | press "Connect again", use the old code: refused; the new one: accepted | owner | ⬜ |
+| S7 | Notifications arrive after connecting this way | Claude sends one test notification to the test account (with the owner's go-ahead); it arrives and opens its conversation | owner + Claude | ⬜ |
+| S8 | A check-in opens on its day and shows the participant's own notifications | Claude moves the test account's date three days back (owner's go-ahead); `/study/checkin1` shows one answered and one unanswered notification in a proactive condition, and no such page in the Reactive condition | owner + Claude | ⬜ |
+| S9 | Closing the app and opening it within half an hour returns to the same chat; later it starts a new one | phone | owner | ⬜ |
+| S10 | Answers are stored and exported | `/study/preview`: the participant's row shows the dates; the CSV has one row per answer and the scored values | owner + Claude | ⬜ |
+| S11 | Nothing a participant receives names the condition | Claude reads the responses of the site for the test participant | Claude | ⬜ |
+| S12 | The old sign-up and nickname login are refused for the study experiments | Claude calls both on a study experiment: 403 and 401 | Claude | ⬜ |
+
 ## F. Protocol
 
 | # | Check | How | Who | Status |

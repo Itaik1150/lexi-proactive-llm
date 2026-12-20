@@ -7,9 +7,9 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 ## 1. The study is three weeks (decided 7 Dec) — everything except the paper still says 14 days
 
 - [ ] Protocol: duration, "each of the two study weeks", 26 notifications (now up to 40), the power paragraphs, the end questionnaire day
-- [ ] Consent text in the app ("for 14 days")
-- [ ] Study setting of the three experiments (`durationDays` 14 → 21: decides when the end questionnaire opens) and `tools/setup_study.py`
-- [ ] Participation view: counts sessions for weeks 1 and 2 only; needs week 3 and the requirement over three weeks
+- [ ] Consent text in the app ("for 14 days"). *20 Dec: in web mode the consent is on the study site and says three weeks (draft); the in-app text is no longer shown there*
+- [ ] Study setting of the three experiments (`durationDays` 14 → 21). *20 Dec: `tools/study_web_mode.py --on --apply` sets 21 days together with web mode; not run yet (changes the live experiments, needs the owner's go-ahead)*
+- [x] Participation view: a 21-day experiment counts week 3 and needs four sessions in each of the three weeks *(20 Dec, local commit)*
 - [ ] Prolific runbook and final checks that mention day 14
 
 ## 2. IsraHCI paper (deadline 7 Dec)
@@ -37,15 +37,33 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 
 ## 4. Closing plan after the meeting with Guy (D33), points still to do
 
-- [ ] 2. Questionnaires on a web page reached from Prolific (baseline, twice a week, end), split into pages by instrument; QR code from computer to phone; login and welcome pages removed, a light invitation to chat; no asterisks; owner reviews what each instrument measures and what else to measure
+- [x] 2. Questionnaires on a web page reached from Prolific (baseline, twice a week, end), one page per instrument; QR code from computer to phone; no login or welcome page in the app; no asterisks. *Built 20 Dec (`docs/QUESTIONNAIRE_SITE_PLAN.md`, section 0), committed locally, not live: see 4b*
+- [ ] 2 (content). Owner and Claude go through every questionnaire on the preview: what each instrument measures, what to add or drop (`docs/private/MEASURES_REFERENCE.md`)
 - [ ] 3. Hypotheses as simple questions in the protocol (done in the paper)
 - [ ] 4. Like / dislike on every message: switch on and test
 - [ ] 5. Sample size set by the budget: say it in the protocol, in yellow
 - [ ] 6. Messages appear word by word: switch on and test
 - [ ] 7. Possible small bonus per additional message: in the protocol, in yellow
-- [ ] 8. Mid-study questionnaires that show the participant their own notifications, with 1–7 scales (bad timing, too personal, irrelevant); what the Reactive group gets
+- [x] 8. Mid-study questionnaires that show the participant their own notifications (the last one they replied to and the last one they left), with one open question and three 1–7 scales (bad timing, too personal, not relevant). The Reactive group gets the check-in without that page. *Built 20 Dec; the wording is a draft*
 - [ ] 9. Analysis of the data from the trial with friends (owner leads), written up and added to the protocol
 - [ ] 10. Full presentation to Guy for sign-off
+
+## 4b. Study site: before it goes live
+
+- [ ] Owner looks at the preview (`npm run study:demo`, see the plan's section 0) and we settle the content of the three questionnaires
+- [ ] Decide: do the four questions after each conversation stay in the app, move to the check-ins, or go? (Owner said on 20 Dec: all questionnaires outside the app. Today they are still an in-app form of each experiment)
+- [ ] Decide: what the check-in asks besides loneliness (8 items, "last three days") and the notification questions; may a missed check-in be answered late?
+- [ ] Decide: ask age and gender on the site, or take them from Prolific
+- [ ] Attention checks: none yet. Prolific allows rejecting only after two failed checks in a study of five minutes or more; the site supports them (`attention` on an item)
+- [ ] Consent text and privacy notice from the ethics committee into `Lexi/server/src/study/consent.json` (now a draft)
+- [ ] Prolific: one study per questionnaire or one study with bonuses; payment per part; the completion codes (`tools/study_web_mode.py --code`)
+- [ ] Push the local commits (redeploys the live server and web app)
+- [ ] Publish app version 1.6 at the download address (today a debug build; the signed release build is still open, `FINAL_CHECKS.md` A4)
+- [ ] Switch the three experiments to web mode and 21 days: `python tools/study_web_mode.py --on --apply`
+- [ ] Phone checks: `FINAL_CHECKS.md`, section S
+- [ ] Rewrite `PROLIFIC_RUNBOOK.md` sections 1–7 for the site once payments are settled (section 0 there describes the new flow)
+- [ ] Protocol: the questionnaire table and Appendix B generated from the JSON files; the description of the procedure (site, QR code, twice-weekly check-ins)
+- [ ] Reminders: how participants learn that a check-in is open (Prolific message, a new Prolific study per check-in, or a notification from the app)
 
 ## 5. Proposed on 24 Nov (D32), not yet decided
 

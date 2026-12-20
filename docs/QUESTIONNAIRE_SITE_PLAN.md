@@ -4,6 +4,63 @@ Written 20 Dec 2026 for the Claude Code session that will build it. Read this fi
 `docs/REVIEW.md` (decisions D30–D34), `docs/OPEN_ITEMS.md` and `docs/PROLIFIC_RUNBOOK.md` (section 2,
 "Must be settled"), before writing code.
 
+## 0. Status on 20 Dec 2026: built, not live yet
+
+Everything below section 0 is the plan as it was written. The site was built from it the same day
+and is committed locally. It is **not pushed**, so the live server and web app are unchanged, and
+nothing changes for a participant until an experiment is switched to web mode.
+
+**See it on your own computer.** No database is touched; everything is kept in memory and is gone
+when the demo stops.
+
+    npm --prefix Lexi/server run study:demo        (one terminal)
+    npm --prefix Lexi/client start                 (a second terminal)
+
+Then open `http://localhost:3000/study/preview`. To walk through as a participant open
+`http://localhost:3000/study?PROLIFIC_PID=` followed by any 24 letters a-f or digits. The demo's
+helper addresses (jump to study day 4, connect the app, switch condition) are listed at the top of
+`Lexi/server/src/__tests__/studyDemoServer.ts`.
+
+**What exists**
+
+| Part | Where |
+|---|---|
+| Questionnaire text: baseline, short check-in, end (one source) | `Lexi/server/src/study/questionnaires/*.json` |
+| Schedule: day 1, check-ins on days 4, 7, 11, 14, 18, end on day 21 | `Lexi/server/src/study/waveSchedule.json` |
+| Consent text (draft, waiting for the ethics committee) | `Lexi/server/src/study/consent.json` |
+| Rules: who gets which page, when a questionnaire is open, answers, codes, one-time code for the app | `Lexi/server/src/study/` |
+| Pages for participants and the researcher's preview | `Lexi/client/src/screens/Study/` |
+| Researcher: participants table and a CSV of every answer | `/study/preview`, `GET /study/answers.csv` |
+| App: opens with the one-time code, no sign-up, login or welcome page | `Lexi/client` (web mode), `android-app` version 1.6 |
+| Switching the three experiments to web mode, completion codes | `logic-python/tools/study_web_mode.py` |
+
+**Where it differs from the plan below**
+
+- The participant's session is a token the browser keeps and sends with each request, not a cookie.
+  The pages and the server are on different sites and browsers block cookies between sites. The
+  token carries only the Prolific ID and cannot open an account.
+- The first completion code is shown only after the app was connected: that is what the first
+  payment is for.
+- The QR code leads to `/study/phone/<code>` (download, then "Open Lexi"); inside the app the code
+  page is `/pair/<code>`. A code is 8 characters, works once, for 48 hours.
+- All questionnaires are outside the app (owner, 20 Dec). The four questions after a conversation
+  are still an in-app form set per experiment; whether they stay is the owner's decision. The extra
+  in-app question after a conversation opened from a notification (step 4) was not built: the
+  check-ins ask about the participant's notifications instead.
+- In web mode the app opens straight into a chat: the conversation of this sitting (not finished,
+  last message at most 30 minutes ago, the same limit the engine uses) or a new one.
+- A sign-up form or a login by nickname is refused by the server for a web-mode experiment.
+- The protocol tools (`logic-python/tools/study_questionnaires.py`, `docs/private/tools/`) still
+  describe the in-app forms. The JSON files were generated from them word for word; making the JSON
+  the source of the protocol appendix is still to do, after the content is settled.
+
+**To switch it on** (each step needs the owner's go-ahead; see `docs/OPEN_ITEMS.md`, section 4b)
+
+1. Push: the server and the web app redeploy. Until step 3 nothing changes for participants.
+2. Publish the new app build (version 1.6) at the download address.
+3. `python tools/study_web_mode.py --on --apply`, then the completion codes with `--code`.
+4. Go through the checks in `docs/FINAL_CHECKS.md`, section S, on a phone.
+
 ## 1. Goal
 
 Participants answer every questionnaire of the study on a web page of ours, reached from Prolific,

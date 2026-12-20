@@ -121,6 +121,10 @@ All times are `Asia/Jerusalem`.
 4. The participant registers/logs in inside the WebView; the page passes the FCM token to the API (`/users/fcm-token` or `/users/register-device`). These calls require the login cookie and always act on the logged-in user.
 5. From then on `LexiMessagingService` receives pushes, builds a high-priority notification and, on tap, opens the deep-link URL.
 
+## 6b. The study site (web mode)
+
+For an experiment with `studySettings.questionnaireMode: "web"` the participant does not sign up in the app. They open `<web app>/study?PROLIFIC_PID=…`; the server assigns one of the web-mode experiments (the same rule as the join link), shows consent and the first questionnaire, and creates the account from its last page. The site then gives a one-time code (QR code, `lexi://pair/<code>`, or typed); the app opens `<web app>/pair/<code>`, the server exchanges the code for the normal login cookie, and the app remembers the experiment. Later questionnaires (`/study/checkin1` … `/study/end`) open by study day. Questionnaire text lives in `Lexi/server/src/study/questionnaires/*.json`; the rules are in `Lexi/server/src/study/`, the pages in `Lexi/client/src/screens/Study/`. A participant of the site is identified by a study token that carries only the Prolific ID and is not a login. Nothing the site returns names the condition. Details: `docs/QUESTIONNAIRE_SITE_PLAN.md`.
+
 ## 7. Collections (MongoDB Atlas)
 
 | Collection | Written by | Contains |
@@ -133,6 +137,8 @@ All times are `Asia/Jerusalem`.
 | `apk_sessions` | Node | join-link downloads awaiting a first launch (`ip`, `ipKey`, `experimentId`, `matched`) |
 | `apk_match_events` | Node | one row per match attempt: `outcome` (`matched`, `ambiguous`, `none`, `lost_race`), candidate counts, no addresses |
 | `forms` | Node | pre/post questionnaires (unchanged upstream) |
+| `study_responses` | Node (study site) | one document per participant per questionnaire (and one for consent): `pid`, `wave`, `questionnaire`, `version`, `experimentId`, `userId`, `studyDay`, `answers{}`, `itemOrder{}`, `shown{}` (the notifications a check-in asked about), `startedAt`, `submittedAt` |
+| `study_pairings` | Node (study site) | one-time codes that sign the app in: `code`, `userId`, `experimentId`, `expiresAt`, `usedAt` |
 
 `experiments.experimentFeatures.proactiveSettings`:
 `enabled`, `frequency`, `heuristics` (legacy booleans), `heuristicWeights {affective, temporal, behaviouralGap, generic, reactive}`

@@ -5,6 +5,32 @@ Written 24 Nov 2026. Prolific facts were read on Prolific's own help pages that 
 linked page before relying on a detail. Marks: ✅ tested on the live system · ⬜ not built or not
 done yet · ❓ not confirmed.
 
+## 0. Changed on 20 Dec 2026: the questionnaires move to our own study site
+
+Decided with Guy (closing plan D33, point 2) and built; see `docs/QUESTIONNAIRE_SITE_PLAN.md`,
+section 0. It is not live yet. **Sections 1–7 below still describe the earlier flow** (consent and
+questionnaires inside the app, two Prolific studies, 14 days) and are rewritten once the payments
+per part are settled. The new flow:
+
+```
+Prolific ──► <web app>/study?PROLIFIC_PID=…  (computer or phone)
+              consent ► first questionnaire ► nickname ► "get Lexi on your phone" (QR code)
+                                                              │ phone: download, "Open Lexi"
+                                                              ▼
+                                         app opens signed in, in a chat ► completion code 1 on the site
+three weeks of use; on days 4, 7, 11, 14, 18:  <web app>/study/checkin1 … checkin5  ► a code each
+day 21:                                         <web app>/study/end                 ► final code
+```
+
+- The link for Prolific: `<web app>/study?PROLIFIC_PID={{%PROLIFIC_PID%}}&STUDY_ID={{%STUDY_ID%}}&SESSION_ID={{%SESSION_ID%}}`.
+  The condition is assigned on the first visit and never changes; the link of a later questionnaire
+  needs the same Prolific ID.
+- A questionnaire can be answered once, from its day until the next one opens (the last one for a week).
+- Codes are per questionnaire and identical in the three conditions: `python tools/study_web_mode.py --code checkin1=…`.
+- Who sent in what, and every answer as a file: `/study/preview` (researcher login).
+- ❓ Still to decide: one Prolific study per questionnaire or one study with bonus payments; the
+  amounts; how participants are told that a check-in is open.
+
 ## 1. The flow in one picture
 
 ```
