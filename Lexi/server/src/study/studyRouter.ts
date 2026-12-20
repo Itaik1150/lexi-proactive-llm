@@ -12,6 +12,7 @@
  *   GET  /study/download                      the app's installation file
  *   GET  /study/preview                       researchers only: every questionnaire with its sources
  */
+import { toCsv } from './studyExport';
 import { Request, RequestHandler, Response, Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { APK_DOWNLOAD_URL } from '../controllers/joinController';
@@ -133,6 +134,28 @@ export const createStudyRouter = (service: StudySiteService, requireAdmin: Reque
         requireAdmin,
         handle(async (req, res) => {
             res.json({ questionnaires: listQuestionnaires(), waves: getWaves(), consent: getConsent() });
+        }),
+    );
+
+    // Where each participant is in the study (researcher only).
+    router.get(
+        '/participants',
+        requireAdmin,
+        handle(async (req, res) => {
+            res.json({ waves: getWaves(), participants: await service.overview() });
+        }),
+    );
+
+    // Every answer, one row per answer, as a CSV file (researcher only).
+    router.get(
+        '/answers.csv',
+        requireAdmin,
+        handle(async (req, res) => {
+            const day = new Date().toISOString().slice(0, 10);
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+            res.setHeader('Content-Disposition', `attachment; filename="study_answers_${day}.csv"`);
+            res.setHeader('Cache-Control', 'no-store');
+            res.send(`\uFEFF${toCsv(await service.exportAnswers())}`);
         }),
     );
 

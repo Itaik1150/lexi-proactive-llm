@@ -158,3 +158,38 @@ export interface PreviewData {
 
 /** Every questionnaire with its sources. Needs a researcher (admin) login. */
 export const getPreview = async (): Promise<PreviewData> => (await axiosInstance.get('/study/preview')).data;
+
+export interface ParticipantRow {
+    prolificId: string;
+    experimentId: string;
+    joinedAt: string;
+    consentAt: string;
+    username: string;
+    accountAt: string;
+    appConnectedAt: string;
+    studyDay: number | null;
+    /** Per questionnaire: when it was sent in, '' if not (yet). */
+    waves: Record<string, string>;
+}
+
+export interface ParticipantsData {
+    waves: { id: string; label: string }[];
+    participants: ParticipantRow[];
+}
+
+/** Where each participant is in the study. Needs a researcher (admin) login. */
+export const getParticipants = async (): Promise<ParticipantsData> =>
+    (await axiosInstance.get('/study/participants')).data;
+
+/** Saves every answer as a CSV file (one row per answer). Needs a researcher (admin) login. */
+export const downloadAnswers = async (): Promise<void> => {
+    const response = await axiosInstance.get('/study/answers.csv', { responseType: 'blob' });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `study_answers_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+};

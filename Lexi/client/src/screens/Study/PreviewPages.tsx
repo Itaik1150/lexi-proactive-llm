@@ -12,6 +12,7 @@ import { Alert, Box, Button, Chip, FormControlLabel, Switch, Typography } from '
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ConsentBody, Loading, Notice } from './ParticipantPages';
+import ParticipantsCard from './ParticipantsCard';
 import { Card, StudyLayout, pageItems } from './StudyLayout';
 import { PageBody, unanswered } from './WavePage';
 import {
@@ -196,6 +197,9 @@ export const PreviewIndex: React.FC = () => {
                     );
                 })}
             </Card>
+
+            <Typography sx={{ fontWeight: 700, mb: 1 }}>Participants and answers</Typography>
+            <ParticipantsCard />
 
             <Typography sx={{ fontWeight: 700, mb: 1 }}>Schedule</Typography>
             <Card>

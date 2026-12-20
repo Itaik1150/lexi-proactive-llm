@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { completionCodes, sendsNotifications } from '../study/studySite.defaults';
 import { Arm, createStudySiteService, normalisePairingCode, StudyError } from '../study/studySite.service';
+import { EXPORT_COLUMNS, answerRows, toCsv } from '../study/studyExport';
 import { makeDb } from './fakeDb';
 
 const PID_A = 'aaaaaaaaaaaaaaaaaaaaaaaa';
@@ -331,4 +332,87 @@ test('nothing sent to a participant names their condition, and answers stay with
     ]) {
         assert.ok(!sent.includes(secret), `"${secret}" must not be sent to a participant`);
     }
+});
+
+test('the researcher export: one row per answer, scored values, the notification asked about', async () => {
+    const sentAt = new Date('2027-01-13T09:00:00Z');
+    const { service, cols, clock, arms } = setup({
+        arms: [{ id: EXP_PROACTIVE, notifications: true, codes: CODES }],
+    });
+    await register(service, PID_A, 'Sam');
+    const user = cols.users.docs[0];
+    cols.proactive_logs.docs.push({
+        user_id: String(user._id),
+        status: 'sent',
+        attempt_id: 'attempt-1',
+        timestamp: sentAt,
+        generated_message: 'Hi Sam, how was the interview?',
+        first_reply_at: new Date('2027-01-13T09:05:00Z'),
+    });
+    clock.now = new Date('2027-01-14T10:00:00Z'); // study day 4: the first check-in
+    await completeWave(service, PID_A, 'checkin1', { notif_answered_why: '=SUM(1,2) it, "was" nice' });
+    assert.equal(arms.length, 1);
+
+    const rows = await service.exportAnswers();
+    const of = (wave: string, item: string) => rows.find((r) => r.wave === wave && r.item === item);
+
+    // consent first, then the waves in study order
+    assert.equal(rows[0].wave, 'consent');
+    assert.equal(rows[0].value, 'agreed');
+    assert.equal(rows[0].user_id, String(user._id));
+    assert.deepEqual([...new Set(rows.map((r) => r.wave))], ['consent', 'baseline', 'checkin1']);
+
+    // a reverse-scored item keeps what was chosen and gets the scored value next to it
+    const reversed = of('baseline', 'ddi_2');
+    assert.equal(reversed.value, 1);
+    assert.equal(reversed.value_scored, 7);
+    assert.equal(reversed.reverse, 1);
+    assert.equal(reversed.instrument, 'Distress Disclosure Index');
+    const plain = of('baseline', 'ddi_1');
+    assert.equal(plain.value, 1);
+    assert.equal(plain.value_scored, '');
+    assert.equal(of('baseline', 'age').value, 30);
+    assert.equal(of('baseline', 'ddi_1').study_day, 1);
+
+    // a question about a notification names the notification that was shown
+    const why = of('checkin1', 'notif_answered_why');
+    assert.equal(why.notification_attempt_id, 'attempt-1');
+    assert.equal(why.notification_sent_at, sentAt.toISOString());
+    assert.equal(why.study_day, 4);
+    assert.equal(of('checkin1', 'uls_1').notification_attempt_id, '');
+
+    // the file: a header, one line per row, text that cannot become a spreadsheet formula
+    const csv = toCsv(rows);
+    const lines = csv.trim().split('\r\n');
+    assert.equal(lines[0], EXPORT_COLUMNS.join(','));
+    assert.equal(lines.length, rows.length + 1);
+    assert.ok(csv.includes('" =SUM(1,2) it, ""was"" nice"'));
+
+    // the overview: one row per participant with what is in
+    const [row] = await service.overview();
+    assert.equal(row.prolificId, PID_A);
+    assert.equal(row.username, 'Sam');
+    assert.equal(row.studyDay, 4);
+    assert.ok(row.consentAt && row.accountAt);
+    assert.equal(row.appConnectedAt, '');
+    assert.ok(row.waves.baseline && row.waves.checkin1);
+    assert.equal(row.waves.checkin2, '');
+    assert.equal(row.waves.end, '');
+});
+
+test('the export keeps an answer whose item left the questionnaire file', () => {
+    const rows = answerRows({
+        pid: PID_B,
+        wave: 'baseline',
+        questionnaire: 'baseline',
+        version: 1,
+        answers: { ddi_1: 4, an_old_item: 2 },
+    });
+    assert.deepEqual(
+        rows.map((r) => [r.item, r.value, r.page]),
+        [
+            ['ddi_1', 4, 'ddi'],
+            ['an_old_item', 2, ''],
+        ],
+    );
 });

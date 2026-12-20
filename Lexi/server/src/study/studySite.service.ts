@@ -18,6 +18,7 @@
  * Nothing this service returns to a participant names their condition or their experiment.
  * Everything it needs from outside is passed in, so it can be tested with an in-memory database.
  */
+import { ExportRow, OverviewRow, answerRows, overviewRows } from './studyExport';
 import { randomInt } from 'crypto';
 import { createProlificService, ProlificParams } from '../services/prolific.service';
 import {
@@ -413,7 +414,51 @@ export const createStudySiteService = (deps: StudySiteDeps) => {
         return { userId: String(pairing.userId), experimentId: String(pairing.experimentId) };
     };
 
-    return { enter, state, consent, openWave, savePage, submitWave, createPairing, exchangePairing };
+    // ── For the researcher (admin routes only) ────────────────────────────────────────────
+
+    const webJoins = async () => {
+        const armIds = new Set((await deps.listArms()).map((arm) => arm.id));
+        const joins = await col('prolific_joins').find({}).toArray();
+        return joins.filter((join: any) => armIds.has(String(join.experimentId)));
+    };
+
+    const studyUsers = () =>
+        col('users')
+            .find({ 'prolific.pid': { $exists: true } })
+            .toArray();
+
+    /** Every answer of every participant, one row per answer. */
+    const exportAnswers = async (): Promise<ExportRow[]> => {
+        const [docs, users] = await Promise.all([responses().find({}).toArray(), studyUsers()]);
+        const userIdByPid: Record<string, string> = {};
+        for (const user of users) if (user.prolific?.pid) userIdByPid[user.prolific.pid] = String(user._id);
+        const order = ['consent', ...getWaves().map((wave) => wave.id)];
+        return docs
+            .sort(
+                (a: any, b: any) =>
+                    String(a.pid).localeCompare(String(b.pid)) || order.indexOf(a.wave) - order.indexOf(b.wave),
+            )
+            .flatMap((doc: any) => answerRows(doc, userIdByPid));
+    };
+
+    /** Where each participant is: consent, account, app connected, questionnaires sent in. */
+    const overview = async (): Promise<OverviewRow[]> => {
+        const [joins, users, docs] = await Promise.all([webJoins(), studyUsers(), responses().find({}).toArray()]);
+        return overviewRows(joins, users, docs, now());
+    };
+
+    return {
+        enter,
+        state,
+        consent,
+        openWave,
+        savePage,
+        submitWave,
+        createPairing,
+        exchangePairing,
+        exportAnswers,
+        overview,
+    };
 };
 
 export type StudySiteService = ReturnType<typeof createStudySiteService>;
