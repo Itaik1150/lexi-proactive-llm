@@ -41,9 +41,9 @@ Prolific study "start" ──► /study?…PROLIFIC_PID…          (computer or
       6. completion code 1
 App: opens from the link or QR already signed in as that account, straight into a chat.
       No login page and no welcome page. After a conversation: the short survey (as today).
-Prolific study "week 1", "week 2", … ──► /study/<wave>?…PROLIFIC_PID…
-      questionnaire of that wave, with questions about the participant's own notifications
-      (proactive conditions only) ──► completion code of that wave
+Twice a week, a Prolific study "check-in 1", "check-in 2", … ──► /study/<wave>?…PROLIFIC_PID…
+      a short questionnaire (about 3 minutes), with questions about the participant's own
+      notifications (proactive conditions only) ──► completion code of that wave
 Prolific study "end" ──► /study/end … ──► final completion code
 ```
 
@@ -63,15 +63,16 @@ Prolific study "end" ──► /study/end … ──► final completion code
   the hint "a nickname, not your real name". It is the name Lexi uses.
 - **The site works on a computer and on a phone.** Only the app needs Android.
 - **English only.** Study time zone Europe/London (`STUDY_TIMEZONE`).
-- **The study lasts three weeks.** Waves are configuration (section 6); the default is baseline, one
-  wave at the end of each week, and the last one is the end questionnaire.
+- **The study lasts three weeks, with a short questionnaire twice a week** (decided 20 Dec 2026).
+  Waves are configuration (section 6): baseline, five short check-ins, and the end questionnaire in
+  place of the sixth.
 - **Old path stays available**: a setting per experiment (`studySettings.questionnaireMode`:
   `"app"` as today, or `"web"`). Nothing changes for an experiment until it is switched to `"web"`.
 
 ## 5. Questionnaire definitions: one source, in the repository
 
 Create `Lexi/server/src/study/questionnaires/` with one JSON file per wave (`baseline.json`,
-`weekly.json`, `end.json`) and a typed loader. The server serves them; nothing is stored in the
+`checkin.json`, `end.json`) and a typed loader. The server serves them; nothing is stored in the
 `forms` collection for the web mode. The files are what the owner and Claude will edit while the
 content is being decided, so they must be easy to read.
 
@@ -123,8 +124,8 @@ Requirements for the format:
 
 **First content:** convert `logic-python/tools/study_questionnaires.py` to these files **word for
 word**: same items, order, anchors, keys and reverse marks. Do not improve the content; it is under
-review. For the weekly wave create a clearly marked draft: the loneliness items as they are, and the
-notification review. Then make `study_questionnaires.py` and the protocol tools read the JSON files,
+review. For the twice-weekly check-in create a clearly marked draft: the loneliness items as they are, and
+the notification review. It must stay short (about 3 minutes); what else it asks is under review. Then make `study_questionnaires.py` and the protocol tools read the JSON files,
 so that there is one source (`docs/private/tools/` has the checkers; they are git-ignored, ask the
 owner before touching them).
 
@@ -135,13 +136,18 @@ owner before touching them).
 ```json
 [
   { "id": "baseline", "questionnaire": "baseline", "opensOnDay": 1 },
-  { "id": "week1",    "questionnaire": "weekly",   "opensOnDay": 7 },
-  { "id": "week2",    "questionnaire": "weekly",   "opensOnDay": 14 },
+  { "id": "checkin1", "questionnaire": "checkin",  "opensOnDay": 4 },
+  { "id": "checkin2", "questionnaire": "checkin",  "opensOnDay": 7 },
+  { "id": "checkin3", "questionnaire": "checkin",  "opensOnDay": 11 },
+  { "id": "checkin4", "questionnaire": "checkin",  "opensOnDay": 14 },
+  { "id": "checkin5", "questionnaire": "checkin",  "opensOnDay": 18 },
   { "id": "end",      "questionnaire": "end",      "opensOnDay": 21 }
 ]
 ```
 
-A wave opened too early shows "this questionnaire opens on <date>". A wave already submitted shows
+A check-in stays open until the next wave opens; after that it shows "this questionnaire has
+closed" and is recorded as missed. The end questionnaire stays open for seven days. A wave opened too
+early shows "this questionnaire opens on <date>". A wave already submitted shows
 its completion code again and cannot be answered twice. Day 1 is the day the account was created.
 Adding or removing a wave must need no code change.
 
@@ -171,11 +177,13 @@ key, plus the scored value of reversed items) under the existing admin data expo
 
 ## 8. Questions about the participant's own notifications
 
-Page type `notificationReview`, used in the weekly waves, only where `showIf.notifications` holds.
+Page type `notificationReview`, used in every check-in and in the end questionnaire, only where
+`showIf.notifications` holds.
 
-- The server picks, from the participant's `proactive_logs` rows with status `sent` in the seven
-  days before the wave is opened: **one that was answered** (has `first_reply_at`) and **one that was
-  not** (no `tapped_at` and no `first_reply_at`). Among several, the most recent. If one kind does
+- The server picks, from the participant's `proactive_logs` rows with status `sent` since the
+  previous wave opened (three or four days): **one that was answered** (has `first_reply_at`) and **one that was
+  not** (no `tapped_at` and no `first_reply_at`). Among several, the most recent. A notification
+  shown in an earlier wave is never shown again. If one kind does
   not exist, only the other is shown; if neither exists, the page is skipped.
 - For each, the page shows the text of the notification and when it arrived ("Tuesday at 14:32"),
   and asks: an open question (answered: "What made you answer this message?"; not answered: "What
@@ -237,20 +245,21 @@ after a wave is submitted.
    `study_responses`, completion codes, the wave rules.
 3. **Account and app.** Account at the end of the baseline, pairing token, QR, Android link and
    typed code, no login or welcome page in `"web"` mode.
-4. **Weekly waves.** The notification review, the extra question in the app.
+4. **Check-ins.** The twice-weekly waves, the notification review, the extra question in the app.
 5. **Researcher side.** Participation columns, export, the protocol tools reading the JSON, and the
    documents (`PROLIFIC_RUNBOOK.md` rewritten for this flow, `FINAL_CHECKS.md`, `DATA_AND_ANALYSIS.md`).
 
 ## 13. Done means
 
-- The owner can open `/study/preview/baseline/all`, `/weekly/all` and `/end/all` and read every
+- The owner can open `/study/preview/baseline/all`, `/checkin/all` and `/end/all` and read every
   question, its scale and its source.
 - With a made-up Prolific ID, on a computer: consent, baseline, account, QR; on the phone the app
   opens signed in and a conversation starts; the survey after a conversation still works.
-- The same ID a week later (move the account's date back for the test) gets the weekly wave, sees
+- The same ID four days later (move the account's date back for the test) gets the first check-in, sees
   one answered and one unanswered notification if both exist, and gets that wave's code. A Reactive
   account gets the wave without that page.
-- A wave cannot be answered twice, cannot be answered early, and continues where it was left.
+- A wave cannot be answered twice, cannot be answered early, closes when the next one opens, and
+  continues where it was left.
 - No response of the site reveals the condition. A participant cannot read another participant's
   answers by changing an ID.
 - Tests: validation of answers against the definition; `showIf`; the choice of the two
@@ -272,6 +281,6 @@ after a wave is submitted.
 ## 15. Open questions for the owner (ask, do not guess)
 
 - The exact consent text and the privacy notice (waiting for the ethics committee).
-- The number of waves: the default above is one a week.
+- What the short check-in asks besides loneliness and the notification review.
 - Payment per wave and the completion codes (they come from the Prolific studies).
 - Whether age and gender are asked at all, since Prolific supplies them.
