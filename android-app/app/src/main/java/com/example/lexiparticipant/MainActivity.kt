@@ -32,6 +32,8 @@ import java.net.URL
 private const val PREFS_NAME         = "lexi_prefs"
 private const val KEY_EXPERIMENT_URL = "experiment_url"
 private const val KEY_VERSION_CODE   = "version_code"
+// True from the moment a one-time code is opened until the web app has reached the experiment.
+private const val KEY_PAIRING        = "pairing_in_progress"
 
 class MainActivity : ComponentActivity() {
 
@@ -50,6 +52,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+
+        // "Open Lexi" button on the study site's phone page: lexi://pair/<one-time code>
+        val pairCode = JoinLink.pairCodeFromDeepLink(intent.dataString)
+        if (pairCode != null) {
+            openPairing(pairCode)
+            return
+        }
 
         // "Open Lexi" button on the invitation page: lexi://join/<experimentId>
         val joinId = JoinLink.idFromDeepLink(intent.dataString)
@@ -102,7 +111,14 @@ class MainActivity : ComponentActivity() {
                     .putString(KEY_EXPERIMENT_URL, JoinLink.experimentUrl(BuildConfig.FRONTEND_BASE_URL, id))
                     .apply()
             }
-            setContent { MaterialTheme { ChatScreen(url = deepLinkUrl, onWebViewCreated = { activeWebView = it }) } }
+            showChat(deepLinkUrl)
+            return
+        }
+
+        // "Open Lexi" button on the study site's phone page: lexi://pair/<one-time code>
+        val pairCode = JoinLink.pairCodeFromDeepLink(intent?.dataString)
+        if (pairCode != null) {
+            openPairing(pairCode)
             return
         }
 
@@ -116,7 +132,7 @@ class MainActivity : ComponentActivity() {
         val savedUrl = loadSavedExperimentUrl()
 
         if (savedUrl != null) {
-            setContent { MaterialTheme { ChatScreen(url = savedUrl, onWebViewCreated = { activeWebView = it }) } }
+            showChat(savedUrl)
         } else {
             // First launch (or after version upgrade with no notification context):
             // try to auto-match this device to a recent APK download session.
@@ -135,6 +151,39 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // Shows the study's web app at [url]. key(url) makes a fresh WebView whenever the address changes,
+    // so a link opened while another screen is showing always loads.
+    private fun showChat(url: String) {
+        setContent {
+            MaterialTheme {
+                key(url) {
+                    ChatScreen(url = url, onWebViewCreated = { activeWebView = it }, onPageUrl = ::rememberExperimentAfterPairing)
+                }
+            }
+        }
+    }
+
+    // A one-time code from the study site: the web app exchanges it for a login and then opens the
+    // participant's experiment. The URL is built from this build's own web app and the validated code.
+    private fun openPairing(code: String) {
+        val url = JoinLink.pairUrl(BuildConfig.FRONTEND_BASE_URL, code) ?: return
+        prefs.edit().putBoolean(KEY_PAIRING, true).apply()
+        showChat(url)
+    }
+
+    // After a one-time code was accepted the web app moves to .../e/<experimentId>. Remember that
+    // experiment so the next launch opens it directly. Only while connecting, only for this build's own
+    // web app, and the stored URL is rebuilt from the validated id.
+    private fun rememberExperimentAfterPairing(url: String?) {
+        if (!prefs.getBoolean(KEY_PAIRING, false)) return
+        if (!UrlPolicy.isAllowed(url, BuildConfig.FRONTEND_BASE_URL)) return
+        val id = JoinLink.idFromPastedLink(url) ?: return
+        prefs.edit()
+            .putString(KEY_EXPERIMENT_URL, JoinLink.experimentUrl(BuildConfig.FRONTEND_BASE_URL, id))
+            .remove(KEY_PAIRING)
+            .apply()
     }
 
     // The conversation a notification tap should open. A notification posted by LexiMessagingService carries a
@@ -174,7 +223,7 @@ class MainActivity : ComponentActivity() {
     private fun handleJoinLink(experimentId: String) {
         val savedUrl = loadSavedExperimentUrl()
         if (savedUrl != null && JoinLink.idFromPastedLink(savedUrl) == experimentId) {
-            setContent { MaterialTheme { ChatScreen(url = savedUrl, onWebViewCreated = { activeWebView = it }) } }
+            showChat(savedUrl)
         } else {
             showJoinConfirmation(experimentId, null)
         }
@@ -191,7 +240,7 @@ class MainActivity : ComponentActivity() {
                         // The URL is built from this build's own frontend and the validated id only.
                         val url = JoinLink.experimentUrl(BuildConfig.FRONTEND_BASE_URL, experimentId)
                         prefs.edit().putString(KEY_EXPERIMENT_URL, url).apply()
-                        setContent { MaterialTheme { ChatScreen(url = url, onWebViewCreated = { activeWebView = it }) } }
+                        showChat(url)
                     },
                     onReject = { showManualSetup() },
                 )
@@ -202,10 +251,13 @@ class MainActivity : ComponentActivity() {
     private fun showManualSetup() {
         setContent {
             MaterialTheme {
-                SetupScreen(onContinue = { url ->
-                    prefs.edit().putString(KEY_EXPERIMENT_URL, url).apply()
-                    setContent { MaterialTheme { ChatScreen(url = url, onWebViewCreated = { activeWebView = it }) } }
-                })
+                SetupScreen(
+                    onContinue = { url ->
+                        prefs.edit().putString(KEY_EXPERIMENT_URL, url).apply()
+                        showChat(url)
+                    },
+                    onCode = { code -> openPairing(code) },
+                )
             }
         }
     }
@@ -272,10 +324,10 @@ private fun MatchingScreen() {
     }
 }
 
-// Fallback: participant can paste a URL manually.
-// Validates that the URL contains a known experiment before accepting it.
+// Fallback: the participant types the one-time code from the study site, or pastes an invitation link.
+// A link is accepted only if it contains a known experiment.
 @Composable
-private fun SetupScreen(onContinue: (String) -> Unit) {
+private fun SetupScreen(onContinue: (String) -> Unit, onCode: (String) -> Unit) {
     var input    by remember { mutableStateOf(TextFieldValue("")) }
     var error    by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -287,17 +339,18 @@ private fun SetupScreen(onContinue: (String) -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(text = "Lexi Experiment", style = MaterialTheme.typography.headlineMedium)
+            Text(text = "Connect Lexi", style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Could not detect your experiment automatically. Please paste the invitation link you received.",
+                text = "Type the code shown on the study page (8 letters and digits). " +
+                    "If you received an invitation link instead, paste it here.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it; error = null },
-                label = { Text("Participant URL") },
+                label = { Text("Code or invitation link") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = error != null,
@@ -310,9 +363,12 @@ private fun SetupScreen(onContinue: (String) -> Unit) {
             Button(
                 onClick = {
                     val url = input.text.trim()
-                    if (url.isEmpty()) { error = "Please enter a URL."; return@Button }
+                    if (url.isEmpty()) { error = "Please enter the code from the study page."; return@Button }
+                    // The one-time code from the study site: the web app checks it and signs in.
+                    val code = JoinLink.pairCodeFromText(url)
+                    if (code != null) { onCode(code); return@Button }
                     if (!url.startsWith("http://") && !url.startsWith("https://")) {
-                        error = "URL must start with http:// or https://"; return@Button
+                        error = "This is not a valid code. Please check the code on the study page."; return@Button
                     }
                     // Accepts the invitation link (.../join/<id>) or a web app link (.../e/<id>).
                     val experimentId = JoinLink.idFromPastedLink(url)
@@ -466,7 +522,11 @@ private fun JoinConfirmScreen(
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ChatScreen(url: String, onWebViewCreated: ((WebView) -> Unit)? = null) {
+private fun ChatScreen(
+    url: String,
+    onWebViewCreated: ((WebView) -> Unit)? = null,
+    onPageUrl: ((String?) -> Unit)? = null,
+) {
     // Android 15+ draws edge to edge: keep the page out of the status bar, cutout, navigation bar and keyboard.
     Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         AndroidView(
@@ -497,6 +557,12 @@ private fun ChatScreen(url: String, onWebViewCreated: ((WebView) -> Unit)? = nul
                         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     }
                     webViewClient = object : WebViewClient() {
+                        // Every address the page reaches, including moves inside the web app.
+                        override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                            super.doUpdateVisitedHistory(view, url, isReload)
+                            onPageUrl?.invoke(url)
+                        }
+
                         override fun onReceivedError(
                             view: WebView?,
                             request: android.webkit.WebResourceRequest?,

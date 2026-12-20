@@ -98,4 +98,61 @@ class JoinLinkTest {
         assertFalse(JoinLink.isExperimentId("$id\n"))
         assertFalse(JoinLink.isExperimentId("{\"\$ne\":\"\"}"))
     }
+
+    // ── One-time code from the study site ──────────────────────────────────────
+
+    private val code = "2DBCNCAF"
+
+    @Test
+    fun pairDeepLinkYieldsTheCodeInCapitals() {
+        assertEquals(code, JoinLink.pairCodeFromDeepLink("lexi://pair/$code"))
+        assertEquals(code, JoinLink.pairCodeFromDeepLink("lexi://pair/$code/"))
+        assertEquals(code, JoinLink.pairCodeFromDeepLink("  lexi://pair/${code.lowercase()}  "))
+    }
+
+    @Test
+    fun pairDeepLinkRejectsAnythingElse() {
+        assertNull(JoinLink.pairCodeFromDeepLink(null))
+        assertNull(JoinLink.pairCodeFromDeepLink(""))
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/"))
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/2DBCNCA"))                  // 7 characters
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/${code}X"))                 // 9 characters
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/2DBCNCA0"))                 // 0 is never in a code
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/2DBCNCAO"))                 // nor the letter O
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/2DBCNCAI"))                 // nor I, L, 1
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://join/$code"))                    // wrong host
+        assertNull(JoinLink.pairCodeFromDeepLink("https://pair/$code"))                   // wrong scheme
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/$code/extra"))              // trailing path
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/$code?next=https://evil"))  // query is not accepted
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://pair/../e/abc"))
+        // an experiment link is not a code link, and a code link is not an experiment link
+        assertNull(JoinLink.pairCodeFromDeepLink("lexi://join/$id"))
+        assertNull(JoinLink.idFromDeepLink("lexi://pair/$code"))
+    }
+
+    @Test
+    fun aTypedCodeIgnoresCaseSpacesAndDashes() {
+        assertEquals(code, JoinLink.pairCodeFromText(code))
+        assertEquals(code, JoinLink.pairCodeFromText("2dbc ncaf"))
+        assertEquals(code, JoinLink.pairCodeFromText(" 2DBC-NCAF "))
+        assertNull(JoinLink.pairCodeFromText(null))
+        assertNull(JoinLink.pairCodeFromText(""))
+        assertNull(JoinLink.pairCodeFromText("2DBCNCA"))
+        assertNull(JoinLink.pairCodeFromText("2DBCNCAF2"))
+        assertNull(JoinLink.pairCodeFromText("2DBCNCA1"))
+        assertNull(JoinLink.pairCodeFromText("2DBC/NCAF"))
+        assertNull(JoinLink.pairCodeFromText("https://app.example.org/pair/$code"))
+        assertNull(JoinLink.pairCodeFromText(id))
+    }
+
+    @Test
+    fun thePairingPageIsBuiltFromTheBuildsOwnFrontendAndAValidatedCode() {
+        assertEquals("https://app.example.org/pair/$code", JoinLink.pairUrl("https://app.example.org", code))
+        assertEquals("https://app.example.org/pair/$code", JoinLink.pairUrl("https://app.example.org/", "2dbc ncaf"))
+        assertNull(JoinLink.pairUrl("https://app.example.org", null))
+        assertNull(JoinLink.pairUrl("https://app.example.org", "../e/$id"))
+        assertNull(JoinLink.pairUrl("https://app.example.org", "$code/../../admin"))
+        // the page the app opens for a code is one the app is allowed to show
+        assertTrue(UrlPolicy.isAllowed(JoinLink.pairUrl("https://app.example.org", code), "https://app.example.org"))
+    }
 }

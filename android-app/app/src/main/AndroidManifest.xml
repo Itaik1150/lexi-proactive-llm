@@ -43,6 +43,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="lexi" android:host="join" />
             </intent-filter>
+
+            <!-- "Open Lexi" button on the study site's phone page: lexi://pair/<one-time code> -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lexi" android:host="pair" />
+            </intent-filter>
         </activity>
 
 
