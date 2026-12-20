@@ -89,7 +89,7 @@ test('the study routes require a login', () => {
 });
 
 // ── participation view ───────────────────────────────────────────────────────
-import { summarise } from '../services/participation.service';
+import { summarise, weeksOf } from '../services/participation.service';
 
 test('participation: only conversations the participant wrote in count, split by study week', () => {
     const at = (day: number) => onDay(day);
@@ -136,4 +136,22 @@ test('participation: the requirement is four sessions of at least eight messages
     assert.deepEqual([row.sessionsWeek1, row.sessionsWeek2, row.requirementMet], [4, 3, false]);
     const tooShort = [1, 2, 4, 6, 8, 10, 12, 14].map((d) => conv(d, 7)); // eight conversations, none with eight messages
     assert.equal(summarise(user, tooShort, [], onDay(14)).requirementMet, false);
+});
+
+test('participation: a three-week study needs four sessions in the third week too', () => {
+    const conv = (day: number, messages: number) => ({ createdAt: onDay(day), messagesNumber: messages });
+    const user = { username: 'dana', createdAt: REGISTERED };
+    const twoWeeks = [1, 2, 4, 6, 8, 10, 12, 14].map((d) => conv(d, 8));
+    // the same conversations: enough for a two-week study, not for a three-week one
+    const short = summarise(user, twoWeeks, [], onDay(21), 3);
+    assert.deepEqual([short.sessionsWeek3, short.weeks, short.requirementMet], [0, 3, false]);
+    const asTwoWeekStudy = summarise(user, twoWeeks, [], onDay(21));
+    assert.deepEqual(
+        [asTwoWeekStudy.sessionsWeek3, asTwoWeekStudy.weeks, asTwoWeekStudy.requirementMet],
+        [null, 2, true],
+    );
+    const threeWeeks = [...twoWeeks, ...[15, 17, 19, 21].map((d) => conv(d, 8)), conv(22, 8)];
+    const full = summarise(user, threeWeeks, [], onDay(22), 3);
+    assert.deepEqual([full.sessionsWeek3, full.conversationsWeek3, full.requirementMet], [4, 4, true]);
+    assert.deepEqual([weeksOf(21), weeksOf(14), weeksOf(undefined), weeksOf(28)], [3, 2, 2, 3]);
 });
