@@ -11,7 +11,6 @@ import { usersService } from '../services/users.service';
 import { AccountDetails, Arm, createStudySiteService } from './studySite.service';
 import { getWaves } from './waves';
 
-
 /** A condition sends notifications when its engine is on and something other than "reactive" can be drawn. */
 export const sendsNotifications = (experiment: Pick<IExperiment, 'experimentFeatures'>): boolean => {
     const proactive = experiment.experimentFeatures?.proactiveSettings;
@@ -75,6 +74,17 @@ const createAccount = async (experimentId: string, details: AccountDetails, prol
         },
     );
     return String(user._id);
+};
+
+/**
+ * One record per participant per questionnaire, and one-time codes that cannot repeat: enforced by
+ * the database, so two requests at the same moment cannot create two records. Safe to run at every
+ * start (an index that exists is left as it is).
+ */
+export const ensureStudyIndexes = async (): Promise<void> => {
+    const { db } = mongoose.connection;
+    await db.collection('study_responses').createIndex({ pid: 1, wave: 1 }, { unique: true });
+    await db.collection('study_pairings').createIndex({ code: 1 }, { unique: true });
 };
 
 export const studySiteService = createStudySiteService({

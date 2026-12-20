@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -12,7 +13,7 @@ import { formsRouter } from './routers/formsRouter';
 import { joinRouter } from './routers/joinRouter';
 import { usersRouter } from './routers/usersRouter.router';
 import { createStudyRouter } from './study/studyRouter';
-import { studySiteService } from './study/studySite.defaults';
+import { ensureStudyIndexes, studySiteService } from './study/studySite.defaults';
 import { requireAdmin } from './utils/adminMiddleware';
 import { usersService } from './services/users.service';
 import { corsOrigin } from './utils/cors';
@@ -20,6 +21,11 @@ import { corsOrigin } from './utils/cors';
 dotenv.config();
 
 mongoDbProvider.initialize();
+// The study site's unique indexes, once the database is connected. A failure is logged, never fatal.
+const prepareStudyIndexes = () =>
+    ensureStudyIndexes().catch((error) => console.error('[study] could not create indexes:', error?.message));
+if (mongoose.connection.readyState === 1) prepareStudyIndexes();
+else mongoose.connection.once('open', prepareStudyIndexes);
 
 const createAdminUser = (username: string, password: string) => {
     if (!username || !password) {
@@ -48,7 +54,7 @@ const setupServer = () => {
         origin: corsOrigin(),
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     };
     app.use(cors(corsOptions));
     app.use(cookieParser());

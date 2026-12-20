@@ -117,6 +117,15 @@ export const createStudySiteService = (deps: StudySiteDeps) => {
     const random = deps.random || Math.random;
     const prolific = createProlificService(deps.getDb);
     const col = (name: string) => deps.getDb().collection(name);
+    // Two requests at the same moment (two tabs, a double click) may both try to create the same
+    // record. The unique index lets one through; the other finds it already there, which is fine.
+    const createOnce = async (write: () => Promise<unknown>): Promise<void> => {
+        try {
+            await write();
+        } catch (error) {
+            if ((error as { code?: number })?.code !== 11000) throw error;
+        }
+    };
     const responses = () => col('study_responses');
     const submitting = new Set<string>();
 
@@ -179,19 +188,21 @@ export const createStudySiteService = (deps: StudySiteDeps) => {
     const consent = async (pid: string, agreed: unknown): Promise<StudyState> => {
         if (agreed !== true) throw new StudyError('consent_needed', 400);
         const ctx = await load(pid);
-        await responses().updateOne(
-            { pid, wave: 'consent' },
-            {
-                $setOnInsert: {
-                    pid,
-                    wave: 'consent',
-                    experimentId: String(ctx.join.experimentId),
-                    version: getConsent().version,
-                    agreed: true,
-                    agreedAt: now(),
+        await createOnce(() =>
+            responses().updateOne(
+                { pid, wave: 'consent' },
+                {
+                    $setOnInsert: {
+                        pid,
+                        wave: 'consent',
+                        experimentId: String(ctx.join.experimentId),
+                        version: getConsent().version,
+                        agreed: true,
+                        agreedAt: now(),
+                    },
                 },
-            },
-            { upsert: true },
+                { upsert: true },
+            ),
         );
         return state(pid);
     };
@@ -246,7 +257,9 @@ export const createStudySiteService = (deps: StudySiteDeps) => {
             shown,
             device: DEVICES.includes(String(device)) ? String(device) : null,
         };
-        await responses().updateOne({ pid: doc.pid, wave: doc.wave }, { $setOnInsert: doc }, { upsert: true });
+        await createOnce(() =>
+            responses().updateOne({ pid: doc.pid, wave: doc.wave }, { $setOnInsert: doc }, { upsert: true }),
+        );
         return (await responses().findOne({ pid: doc.pid, wave: doc.wave })) || doc;
     };
 

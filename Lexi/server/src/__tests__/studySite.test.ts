@@ -416,3 +416,31 @@ test('the export keeps an answer whose item left the questionnaire file', () => 
         ],
     );
 });
+
+test('two requests at the same moment leave one record, and a real database error is still an error', async () => {
+    const { service, cols } = setup();
+    await service.enter({ pid: PID_A }, '81.2.3.4');
+    const real = cols.study_responses.updateOne;
+    let refused = 0;
+    // The other request got there first: the record exists and the unique index refuses this write.
+    cols.study_responses.updateOne = async (filter: any, update: any, options: any = {}) => {
+        const result = await real(filter, update, options);
+        if (options.upsert) {
+            refused += 1;
+            throw Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
+        }
+        return result;
+    };
+    await service.consent(PID_A, true);
+    const opened = await service.openWave(PID_A, 'baseline');
+    assert.ok(opened.pages.length > 0);
+    assert.equal(refused, 2);
+    assert.equal(cols.study_responses.docs.filter((d) => d.wave === 'consent').length, 1);
+    assert.equal(cols.study_responses.docs.filter((d) => d.wave === 'baseline').length, 1);
+
+    await service.enter({ pid: PID_B }, '81.2.3.5');
+    cols.study_responses.updateOne = async () => {
+        throw Object.assign(new Error('database is down'), { code: 91 });
+    };
+    await assert.rejects(service.consent(PID_B, true), /database is down/);
+});
