@@ -25,6 +25,8 @@ const App: FC = () => {
     const ChatPage = lazy(() => import('@screens/Chat/ChatPage'));
     const Login = lazy(() => import('@screens/Login/Login'));
     const TopBar = lazy(() => import('@components/top-bar/TopBar'));
+    const StudyRoutes = lazy(() => import('@screens/Study/StudyRoutes'));
+    const PairPage = lazy(() => import('@screens/Study/AppPages').then((m) => ({ default: m.PairPage })));
 
     return (
         <BrowserRouter>
@@ -42,6 +44,12 @@ const App: FC = () => {
                                 </>
                             }
                         />
+
+                        {/* The study site: questionnaires outside the app, and the researcher's preview */}
+                        <Route path="/study/*" element={<StudyRoutes />} />
+                        {/* Inside the app: a one-time code from the study site signs the participant in */}
+                        <Route path="/pair" element={<PairPage />} />
+                        <Route path="/pair/:code" element={<PairPage />} />
 
                         {/* Admin Routes */}
                         <Route

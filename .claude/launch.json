@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "study-demo-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Lexi/server", "run", "study:demo"],
+      "port": 5000
+    },
+    {
+      "name": "web-client",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Lexi/client", "start"],
+      "port": 3000
+    }
+  ]
+}

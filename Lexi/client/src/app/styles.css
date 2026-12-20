@@ -21,3 +21,9 @@
 *::-webkit-scrollbar-track:window-inactive {
     background-color: #e0e0e0;
 }
+/* Study preview: what is only for the screen is left out of a printout. */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
