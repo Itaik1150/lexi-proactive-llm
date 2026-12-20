@@ -4,17 +4,12 @@ import { formsService } from '../services/forms.service';
 import { cleanAnswers, studyStatus } from '../services/study.service';
 import { prolificService } from '../services/prolific.service';
 import { getClientIp } from '../utils/clientIp';
-import { CookieOptions, Request, Response } from 'express';
+import { Request, Response } from 'express';
+import { loginCookieConfig } from '../utils/loginCookie';
 import { usersService } from '../services/users.service';
 import { requestHandler } from '../utils/requestHandler';
 
-const isProduction = process.env.NODE_ENV === 'production';
-const cookieConfig: CookieOptions = {
-    httpOnly: true,
-    sameSite: isProduction ? 'none' : 'lax',
-    secure: isProduction,
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days — participants should stay logged in throughout the experiment
-};
+const cookieConfig = loginCookieConfig;
 
 class UsersController {
     createUser = requestHandler(

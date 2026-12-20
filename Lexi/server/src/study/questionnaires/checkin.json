@@ -1,0 +1,131 @@
+{
+  "id": "checkin",
+  "version": 1,
+  "draft": true,
+  "title": "Short check-in",
+  "intro": "A few short questions about the last few days. There are no right or wrong answers.",
+  "pages": [
+    {
+      "id": "uls",
+      "instrument": "UCLA Loneliness Scale, short form (ULS-8)",
+      "source": "Hays & DiMatteo (1987); wording, time frame and 1-7 format as in Laban et al. (2024)",
+      "construct": "Loneliness (outcome, measured repeatedly)",
+      "stem": "In the last three days, how often did you ",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "All the time"
+        }
+      },
+      "items": [
+        {
+          "key": "uls_1",
+          "text": "feel a lack of companionship?"
+        },
+        {
+          "key": "uls_2",
+          "text": "feel that there is no one you can turn to?"
+        },
+        {
+          "key": "uls_3",
+          "text": "feel outgoing?",
+          "reverse": true
+        },
+        {
+          "key": "uls_4",
+          "text": "feel left out?"
+        },
+        {
+          "key": "uls_5",
+          "text": "feel isolated from others?"
+        },
+        {
+          "key": "uls_6",
+          "text": "feel that you can find companionship when you wanted it?",
+          "reverse": true
+        },
+        {
+          "key": "uls_7",
+          "text": "feel you were withdrawn from others?"
+        },
+        {
+          "key": "uls_8",
+          "text": "feel that the people that are around you are not really with you?"
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "notificationReview",
+      "instrument": "Questions about the participant's own notifications",
+      "source": "Written for this study (draft wording)",
+      "construct": "Why a notification was answered or left; timing, intrusiveness and relevance of that message",
+      "showIf": {
+        "notifications": true
+      },
+      "instructions": "Here are messages that Lexi sent you in the last few days. Please tell us about each one.",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "answered": {
+        "lead": "You replied to this message from Lexi:",
+        "items": [
+          {
+            "key": "notif_answered_why",
+            "text": "What made you answer this message?",
+            "scale": {
+              "type": "text",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          },
+          {
+            "key": "notif_answered_timing",
+            "text": "This message came at a bad time."
+          },
+          {
+            "key": "notif_answered_personal",
+            "text": "This message was too personal."
+          },
+          {
+            "key": "notif_answered_relevant",
+            "text": "This message was not relevant to me."
+          }
+        ]
+      },
+      "unanswered": {
+        "lead": "You did not reply to this message from Lexi:",
+        "items": [
+          {
+            "key": "notif_unanswered_why",
+            "text": "What made you leave this message unanswered?",
+            "scale": {
+              "type": "text",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          },
+          {
+            "key": "notif_unanswered_timing",
+            "text": "This message came at a bad time."
+          },
+          {
+            "key": "notif_unanswered_personal",
+            "text": "This message was too personal."
+          },
+          {
+            "key": "notif_unanswered_relevant",
+            "text": "This message was not relevant to me."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,9 @@ import { experimentsRouter } from './routers/experimentsRouter.router';
 import { formsRouter } from './routers/formsRouter';
 import { joinRouter } from './routers/joinRouter';
 import { usersRouter } from './routers/usersRouter.router';
+import { createStudyRouter } from './study/studyRouter';
+import { studySiteService } from './study/studySite.defaults';
+import { requireAdmin } from './utils/adminMiddleware';
 import { usersService } from './services/users.service';
 import { corsOrigin } from './utils/cors';
 
@@ -60,6 +63,8 @@ const setupServer = () => {
     app.use('/agents', agentsRouter());
     app.use('/dataAggregation', dataAggregationRouter());
     app.use('/forms', formsRouter());
+    // The study site: questionnaires outside the app (docs/QUESTIONNAIRE_SITE_PLAN.md).
+    app.use('/study', createStudyRouter(studySiteService, requireAdmin));
 
     app.listen(PORT, '0.0.0.0', () => {
         console.log(`Server started on http://0.0.0.0:${PORT}`);

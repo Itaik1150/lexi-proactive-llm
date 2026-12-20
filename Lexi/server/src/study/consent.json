@@ -1,0 +1,67 @@
+{
+  "version": "draft-2026-12-20",
+  "draft": true,
+  "title": "Information and consent",
+  "sections": [
+    {
+      "paragraphs": [
+        "Study: Lexi Takes the Lead - conversations with an AI companion",
+        "Researchers: Itai Kohn and Dr. Guy Laban, Department of Industrial Engineering and Management, Ben-Gurion University of the Negev."
+      ]
+    },
+    {
+      "heading": "What is this study about?",
+      "paragraphs": [
+        "We study how people talk with an AI companion over time. You will use an application called Lexi on your Android phone for three weeks. Lexi is a computer program based on artificial intelligence. It is not a person and it is not a therapist."
+      ]
+    },
+    {
+      "heading": "What will you be asked to do?",
+      "bullets": [
+        "Answer a questionnaire now, a short one twice a week, and a last one at the end of the three weeks. All of them are answered on this website.",
+        "Install the Lexi application on your Android phone and talk with Lexi in writing, whenever you like and about whatever you like, at least 4 times in each week (a conversation counts when you wrote at least eight messages). Please end each conversation with the Finish button.",
+        "Depending on the group you were assigned to at random, Lexi may send you notifications during the day."
+      ]
+    },
+    {
+      "heading": "What information is collected?",
+      "bullets": [
+        "What you write to Lexi and what Lexi answers, and notes about your conversations that the system creates so that Lexi can remember them.",
+        "When you use the application and how you respond to notifications.",
+        "Your answers to the questionnaires, your age and gender, the nickname you choose, and your Prolific ID."
+      ],
+      "paragraphs": [
+        "To produce Lexi's answers, the text of your conversations is processed by an external artificial-intelligence service (OpenAI). Please do not write names, addresses or other details that identify you or other people."
+      ]
+    },
+    {
+      "heading": "How is the information protected?",
+      "paragraphs": [
+        "The information is stored on secured servers and is available only to the research team. It is identified by your nickname and your Prolific ID, not by your real name. Results are published only in a form that does not identify individual participants. Excerpts of conversations may be quoted in publications only after removing any identifying detail."
+      ]
+    },
+    {
+      "heading": "Risks and benefits",
+      "paragraphs": [
+        "Talking about personal matters may sometimes be uncomfortable. You decide what to share, and you can stop a conversation at any time. Lexi cannot help in an emergency. If you feel that you are in danger or in crisis, please contact your local emergency services or a crisis line. There is no direct benefit to you apart from the payment; the study may help to design AI companions that respect their users."
+      ]
+    },
+    {
+      "heading": "Voluntary participation",
+      "paragraphs": [
+        "Taking part is voluntary. You may stop at any time without giving a reason, and you may ask the researchers to delete your data as long as it has not been analysed or published. Payment is made through Prolific as described in the study listing."
+      ]
+    },
+    {
+      "heading": "Questions",
+      "paragraphs": ["For any question about the study, please contact the researchers through Prolific."]
+    },
+    {
+      "heading": "Consent",
+      "paragraphs": [
+        "By ticking the box below you confirm that you are 18 or older, that you have read and understood this information, and that you agree to take part in the study and to the use of your data as described above."
+      ]
+    }
+  ],
+  "agreeLabel": "I have read the information above and I agree to take part"
+}

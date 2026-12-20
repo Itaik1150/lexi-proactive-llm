@@ -28,9 +28,12 @@ export interface IUser {
     study?: {
         onboardingCodeAckAt?: Date;
         endSurvey?: { answers: Record<string, string | number | boolean>; submittedAt: Date };
+        /** Study site: the app was opened with a one-time code from the site (first time, last time). */
+        pairedAt?: Date;
+        lastPairedAt?: Date;
     };
     /** Prolific linkage (services/prolific.service.ts); absent for internal test accounts. */
-    prolific?: { pid: string; studyId?: string; sessionId?: string; linkedBy: 'auto' | 'manual'; linkedAt: Date };
+    prolific?: { pid: string; studyId?: string; sessionId?: string; linkedBy: 'auto' | 'manual' | 'web'; linkedAt: Date };
     proactiveMemory?: {
         injected_prompt_original?: string;
         /** Legacy: written by earlier engine versions (2h expiry that no longer exists); removed by greetingReset. */

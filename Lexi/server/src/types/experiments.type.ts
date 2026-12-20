@@ -99,6 +99,10 @@ export interface IExperiment {
         endSurveyForm?: string;
         onboardingCompletionCode?: string;
         finalCompletionCode?: string;
+        /** "web": the questionnaires are answered on the study site (src/study); otherwise in the app. */
+        questionnaireMode?: string;
+        /** Prolific completion code per wave id (src/study/waveSchedule.json). */
+        completionCodes?: Record<string, string>;
     };
     maxMessages: number;
     maxConversations: number;

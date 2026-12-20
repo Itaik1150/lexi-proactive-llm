@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { prolificService, readExperimentList, readProlificParams } from '../services/prolific.service';
 import { getClientIp, ipKey } from '../utils/clientIp';
 
-const APK_DOWNLOAD_URL =
+export const APK_DOWNLOAD_URL =
     process.env.APK_DOWNLOAD_URL ||
     'https://github.com/Itaik1150/Master-Thesis-2026-2027-CodeBase/releases/download/v1.0-generic/app-debug.apk';
 

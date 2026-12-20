@@ -1,0 +1,9 @@
+[
+  { "id": "baseline", "questionnaire": "baseline", "opensOnDay": 1, "label": "Start of the study" },
+  { "id": "checkin1", "questionnaire": "checkin", "opensOnDay": 4, "label": "Check-in 1" },
+  { "id": "checkin2", "questionnaire": "checkin", "opensOnDay": 7, "label": "Check-in 2" },
+  { "id": "checkin3", "questionnaire": "checkin", "opensOnDay": 11, "label": "Check-in 3" },
+  { "id": "checkin4", "questionnaire": "checkin", "opensOnDay": 14, "label": "Check-in 4" },
+  { "id": "checkin5", "questionnaire": "checkin", "opensOnDay": 18, "label": "Check-in 5" },
+  { "id": "end", "questionnaire": "end", "opensOnDay": 21, "openForDays": 7, "label": "End of the study" }
+]

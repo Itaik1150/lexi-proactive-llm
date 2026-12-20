@@ -32,6 +32,9 @@ export const experimentsSchema = new Schema<IExperiment>(
             endSurveyForm: { type: String },
             onboardingCompletionCode: { type: String },
             finalCompletionCode: { type: String },
+            // Study site (src/study): "web" = questionnaires on the study site, anything else = in the app
+            questionnaireMode: { type: String },
+            completionCodes: { type: Object }, // Prolific completion code per wave id
         },
         maxMessages: { type: Number },
         maxConversations: { type: Number },

@@ -1,0 +1,440 @@
+{
+  "id": "end",
+  "version": 1,
+  "title": "Final questionnaire",
+  "intro": "Please think about your three weeks with Lexi. There are no right or wrong answers.",
+  "pages": [
+    {
+      "id": "notifications",
+      "type": "notificationReview",
+      "instrument": "Questions about the participant's own notifications",
+      "source": "Written for this study (draft wording)",
+      "construct": "Why a notification was answered or left; timing, intrusiveness and relevance of that message",
+      "showIf": {
+        "notifications": true
+      },
+      "instructions": "Here are messages that Lexi sent you in the last few days. Please tell us about each one.",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "answered": {
+        "lead": "You replied to this message from Lexi:",
+        "items": [
+          {
+            "key": "notif_answered_why",
+            "text": "What made you answer this message?",
+            "scale": {
+              "type": "text",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          },
+          {
+            "key": "notif_answered_timing",
+            "text": "This message came at a bad time."
+          },
+          {
+            "key": "notif_answered_personal",
+            "text": "This message was too personal."
+          },
+          {
+            "key": "notif_answered_relevant",
+            "text": "This message was not relevant to me."
+          }
+        ]
+      },
+      "unanswered": {
+        "lead": "You did not reply to this message from Lexi:",
+        "items": [
+          {
+            "key": "notif_unanswered_why",
+            "text": "What made you leave this message unanswered?",
+            "scale": {
+              "type": "text",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          },
+          {
+            "key": "notif_unanswered_timing",
+            "text": "This message came at a bad time."
+          },
+          {
+            "key": "notif_unanswered_personal",
+            "text": "This message was too personal."
+          },
+          {
+            "key": "notif_unanswered_relevant",
+            "text": "This message was not relevant to me."
+          }
+        ]
+      }
+    },
+    {
+      "id": "disclosure",
+      "instrument": "Subjective self-disclosure",
+      "source": "Jourard (1971), adapted as in Laban et al. (2024)",
+      "construct": "Emotional self-disclosure (self-report)",
+      "stem": "To what extent do you feel that you shared with Lexi: ",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "To a great extent"
+        }
+      },
+      "items": [
+        {
+          "key": "disclosure_1",
+          "text": "The pressures, worries, and strains in my life"
+        },
+        {
+          "key": "disclosure_2",
+          "text": "The boring and unenjoyable aspects of my life"
+        },
+        {
+          "key": "disclosure_3",
+          "text": "What I enjoy and get satisfaction from in my life"
+        },
+        {
+          "key": "disclosure_4",
+          "text": "What I feel are my shortcomings and limitations"
+        },
+        {
+          "key": "disclosure_5",
+          "text": "What I feel are my special strong points and qualifications"
+        },
+        {
+          "key": "disclosure_6",
+          "text": "How I feel that others around me perceive and appreciate me and what I do"
+        },
+        {
+          "key": "disclosure_7",
+          "text": "My ambitions and goals in my life"
+        },
+        {
+          "key": "disclosure_8",
+          "text": "My feelings about the rewards that I get from different aspects in my life (e.g., from work, studies, family, romance, social-life)"
+        },
+        {
+          "key": "disclosure_9",
+          "text": "How I feel about the choices that I have made in my life, whether or not I'm satisfied with it"
+        },
+        {
+          "key": "disclosure_10",
+          "text": "How I feel about the people around me"
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "instrument": "Mind perception: agency and experience",
+      "source": "Gray, Gray & Wegner (2007); single 0-100 ratings as in Laban et al. (2024)",
+      "construct": "Mind perception",
+      "scale": {
+        "type": "number",
+        "min": 0,
+        "max": 100
+      },
+      "items": [
+        {
+          "key": "agency",
+          "text": "Agency is the ability to plan and act. From 0 (no agency) to 100 (full agency), how would you rate Lexi's agency?"
+        },
+        {
+          "key": "experience",
+          "text": "Experience is the ability to sense and feel. From 0 (no experience) to 100 (full experience), how would you rate Lexi's experience?"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "instrument": "Interaction quality",
+      "source": "Berry & Hansen (2000), as adapted in Laban et al. (2024)",
+      "construct": "Perception of the interaction",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "Extremely"
+        }
+      },
+      "items": [
+        {
+          "key": "quality_1",
+          "text": "I enjoyed the interactions with Lexi"
+        },
+        {
+          "key": "quality_2",
+          "text": "The interactions with Lexi were smooth"
+        },
+        {
+          "key": "quality_3",
+          "text": "The interactions with Lexi were natural"
+        },
+        {
+          "key": "quality_4",
+          "text": "The interactions with Lexi were relaxed"
+        },
+        {
+          "key": "quality_5",
+          "text": "I would like to interact with Lexi again"
+        },
+        {
+          "key": "quality_6",
+          "text": "The interactions with Lexi were satisfying"
+        },
+        {
+          "key": "quality_7",
+          "text": "The interactions with Lexi were pleasant"
+        }
+      ]
+    },
+    {
+      "id": "warmth",
+      "instrument": "Friendliness and warmth",
+      "source": "As in Laban et al. (2024)",
+      "construct": "Perception of the agent",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "Extremely"
+        }
+      },
+      "items": [
+        {
+          "key": "warmth_1",
+          "text": "I like Lexi"
+        },
+        {
+          "key": "warmth_2",
+          "text": "Lexi is friendly"
+        },
+        {
+          "key": "warmth_3",
+          "text": "Lexi is warm"
+        }
+      ]
+    },
+    {
+      "id": "surveillance",
+      "instrument": "Perceived Surveillance Scale",
+      "source": "Segijn, Opree & van Ooijen (2022); the watcher changed from companies to Lexi",
+      "construct": "Privacy perceptions: feeling watched",
+      "stem": "When using Lexi, I felt that Lexi was ",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "surveillance_1",
+          "text": "watching my every move"
+        },
+        {
+          "key": "surveillance_2",
+          "text": "checking up on me"
+        },
+        {
+          "key": "surveillance_3",
+          "text": "looking over my shoulder"
+        },
+        {
+          "key": "surveillance_4",
+          "text": "entering my private space"
+        }
+      ]
+    },
+    {
+      "id": "freedom",
+      "instrument": "Perceived threat to freedom",
+      "source": "Dillard & Shen (2005); 'the message' changed to 'Lexi'",
+      "construct": "Antecedent of reactance",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "freedom_1",
+          "text": "Lexi threatened my freedom to choose"
+        },
+        {
+          "key": "freedom_2",
+          "text": "Lexi tried to make a decision for me"
+        },
+        {
+          "key": "freedom_3",
+          "text": "Lexi tried to manipulate me"
+        },
+        {
+          "key": "freedom_4",
+          "text": "Lexi tried to pressure me"
+        }
+      ]
+    },
+    {
+      "id": "engagement",
+      "instrument": "User Engagement Scale, short form (UES-SF)",
+      "source": "O'Brien, Cairns & Hall (2018)",
+      "construct": "User engagement (focused attention 1-3, perceived usability 4-6, aesthetic appeal 7-9, reward 10-12)",
+      "scale": {
+        "type": "likert",
+        "points": 5,
+        "labels": {
+          "1": "Strongly disagree",
+          "5": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "engagement_1",
+          "text": "I lost myself in this experience"
+        },
+        {
+          "key": "engagement_2",
+          "text": "The time I spent using Lexi just slipped away"
+        },
+        {
+          "key": "engagement_3",
+          "text": "I was absorbed in this experience"
+        },
+        {
+          "key": "engagement_4",
+          "text": "I felt frustrated while using Lexi",
+          "reverse": true
+        },
+        {
+          "key": "engagement_5",
+          "text": "I found Lexi confusing to use",
+          "reverse": true
+        },
+        {
+          "key": "engagement_6",
+          "text": "Using Lexi was taxing",
+          "reverse": true
+        },
+        {
+          "key": "engagement_7",
+          "text": "Lexi was attractive"
+        },
+        {
+          "key": "engagement_8",
+          "text": "Lexi was aesthetically appealing"
+        },
+        {
+          "key": "engagement_9",
+          "text": "Lexi appealed to my senses"
+        },
+        {
+          "key": "engagement_10",
+          "text": "Using Lexi was worthwhile"
+        },
+        {
+          "key": "engagement_11",
+          "text": "My experience was rewarding"
+        },
+        {
+          "key": "engagement_12",
+          "text": "I felt interested in this experience"
+        }
+      ]
+    },
+    {
+      "id": "uls",
+      "instrument": "UCLA Loneliness Scale, short form (ULS-8)",
+      "source": "Hays & DiMatteo (1987); wording, time frame and 1-7 format as in Laban et al. (2024)",
+      "construct": "Loneliness (outcome, measured repeatedly)",
+      "stem": "In the last three days, how often did you ",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "All the time"
+        }
+      },
+      "items": [
+        {
+          "key": "uls_1",
+          "text": "feel a lack of companionship?"
+        },
+        {
+          "key": "uls_2",
+          "text": "feel that there is no one you can turn to?"
+        },
+        {
+          "key": "uls_3",
+          "text": "feel outgoing?",
+          "reverse": true
+        },
+        {
+          "key": "uls_4",
+          "text": "feel left out?"
+        },
+        {
+          "key": "uls_5",
+          "text": "feel isolated from others?"
+        },
+        {
+          "key": "uls_6",
+          "text": "feel that you can find companionship when you wanted it?",
+          "reverse": true
+        },
+        {
+          "key": "uls_7",
+          "text": "feel you were withdrawn from others?"
+        },
+        {
+          "key": "uls_8",
+          "text": "feel that the people that are around you are not really with you?"
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "instrument": "Global information privacy concern",
+      "source": "Malhotra, Kim & Agarwal (2004)",
+      "construct": "General privacy concern (control variable for perceived surveillance)",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "privacy_1",
+          "text": "Compared to others, I am more sensitive about the way online companies handle my personal information"
+        },
+        {
+          "key": "privacy_2",
+          "text": "To me, it is the most important thing to keep my privacy intact from online companies"
+        },
+        {
+          "key": "privacy_3",
+          "text": "I am concerned about threats to my personal privacy today"
+        }
+      ]
+    }
+  ]
+}

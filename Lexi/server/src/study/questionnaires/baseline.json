@@ -1,0 +1,270 @@
+{
+  "id": "baseline",
+  "version": 1,
+  "title": "A few questions about you",
+  "intro": "There are no right or wrong answers. Please choose the answer that fits you best.",
+  "pages": [
+    {
+      "id": "ddi",
+      "instrument": "Distress Disclosure Index",
+      "source": "Kahn & Hessling (2001); 1-7 format as in the materials of Laban et al. (2024)",
+      "construct": "Tendency to disclose distress (control variable for self-disclosure)",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Does not describe me",
+          "7": "Describes me extremely well"
+        }
+      },
+      "items": [
+        {
+          "key": "ddi_1",
+          "text": "When I feel upset, I usually confide in my friends"
+        },
+        {
+          "key": "ddi_2",
+          "text": "I prefer not to talk about my problems",
+          "reverse": true
+        },
+        {
+          "key": "ddi_3",
+          "text": "When something unpleasant happens to me, I often look for someone to talk to"
+        },
+        {
+          "key": "ddi_4",
+          "text": "I typically don't discuss things that upset me",
+          "reverse": true
+        },
+        {
+          "key": "ddi_5",
+          "text": "When I feel depressed or sad, I tend to keep those feelings to myself",
+          "reverse": true
+        },
+        {
+          "key": "ddi_6",
+          "text": "I try to find people to talk with about my problems"
+        },
+        {
+          "key": "ddi_7",
+          "text": "When I am in a bad mood, I talk about it with my friends"
+        },
+        {
+          "key": "ddi_8",
+          "text": "If I have a bad day, the last thing I want to do is talk about it",
+          "reverse": true
+        },
+        {
+          "key": "ddi_9",
+          "text": "I rarely look for people to talk with when I am having a problem",
+          "reverse": true
+        },
+        {
+          "key": "ddi_10",
+          "text": "When I'm distressed I don't tell anyone",
+          "reverse": true
+        },
+        {
+          "key": "ddi_11",
+          "text": "I usually seek out someone to talk to when I am in a bad mood"
+        },
+        {
+          "key": "ddi_12",
+          "text": "I am willing to tell others my distressing thoughts"
+        }
+      ]
+    },
+    {
+      "id": "reactance",
+      "instrument": "Hong Psychological Reactance Scale, 11 items",
+      "source": "Hong & Faedda (1996)",
+      "construct": "Trait reactance (control variable for threat to freedom)",
+      "scale": {
+        "type": "likert",
+        "points": 5,
+        "labels": {
+          "1": "Strongly disagree",
+          "5": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "reactance_1",
+          "text": "Regulations trigger a sense of resistance in me"
+        },
+        {
+          "key": "reactance_2",
+          "text": "I find contradicting others stimulating"
+        },
+        {
+          "key": "reactance_3",
+          "text": "When something is prohibited, I usually think, \"That's exactly what I am going to do\""
+        },
+        {
+          "key": "reactance_4",
+          "text": "I consider advice from others to be an intrusion"
+        },
+        {
+          "key": "reactance_5",
+          "text": "I become frustrated when I am unable to make free and independent decisions"
+        },
+        {
+          "key": "reactance_6",
+          "text": "It irritates me when someone points out things which are obvious to me"
+        },
+        {
+          "key": "reactance_7",
+          "text": "I become angry when my freedom of choice is restricted"
+        },
+        {
+          "key": "reactance_8",
+          "text": "Advice and recommendations usually induce me to do just the opposite"
+        },
+        {
+          "key": "reactance_9",
+          "text": "I resist the attempts of others to influence me"
+        },
+        {
+          "key": "reactance_10",
+          "text": "It makes me angry when another person is held up as a role model for me to follow"
+        },
+        {
+          "key": "reactance_11",
+          "text": "When someone forces me to do something, I feel like doing the opposite"
+        }
+      ]
+    },
+    {
+      "id": "uls",
+      "instrument": "UCLA Loneliness Scale, short form (ULS-8)",
+      "source": "Hays & DiMatteo (1987); wording, time frame and 1-7 format as in Laban et al. (2024)",
+      "construct": "Loneliness (outcome, measured repeatedly)",
+      "stem": "In the last three days, how often did you ",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Not at all",
+          "7": "All the time"
+        }
+      },
+      "items": [
+        {
+          "key": "uls_1",
+          "text": "feel a lack of companionship?"
+        },
+        {
+          "key": "uls_2",
+          "text": "feel that there is no one you can turn to?"
+        },
+        {
+          "key": "uls_3",
+          "text": "feel outgoing?",
+          "reverse": true
+        },
+        {
+          "key": "uls_4",
+          "text": "feel left out?"
+        },
+        {
+          "key": "uls_5",
+          "text": "feel isolated from others?"
+        },
+        {
+          "key": "uls_6",
+          "text": "feel that you can find companionship when you wanted it?",
+          "reverse": true
+        },
+        {
+          "key": "uls_7",
+          "text": "feel you were withdrawn from others?"
+        },
+        {
+          "key": "uls_8",
+          "text": "feel that the people that are around you are not really with you?"
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "instrument": "Global information privacy concern",
+      "source": "Malhotra, Kim & Agarwal (2004)",
+      "construct": "General privacy concern (control variable for perceived surveillance)",
+      "scale": {
+        "type": "likert",
+        "points": 7,
+        "labels": {
+          "1": "Strongly disagree",
+          "7": "Strongly agree"
+        }
+      },
+      "items": [
+        {
+          "key": "privacy_1",
+          "text": "Compared to others, I am more sensitive about the way online companies handle my personal information"
+        },
+        {
+          "key": "privacy_2",
+          "text": "To me, it is the most important thing to keep my privacy intact from online companies"
+        },
+        {
+          "key": "privacy_3",
+          "text": "I am concerned about threats to my personal privacy today"
+        }
+      ]
+    },
+    {
+      "id": "about_you",
+      "type": "account",
+      "instrument": "About you (creates the account)",
+      "source": "Written for this study",
+      "construct": "Nickname used by Lexi; age and gender for the sample description",
+      "instructions": "Last step: a few details for your Lexi account.",
+      "items": [
+        {
+          "key": "nickname",
+          "text": "What should Lexi call you? Please choose a nickname, not your real name.",
+          "scale": {
+            "type": "text",
+            "minLength": 2,
+            "maxLength": 20
+          }
+        },
+        {
+          "key": "age",
+          "text": "How old are you?",
+          "scale": {
+            "type": "number",
+            "min": 18,
+            "max": 99
+          }
+        },
+        {
+          "key": "gender",
+          "text": "What is your gender?",
+          "scale": {
+            "type": "choice",
+            "options": [
+              {
+                "value": "female",
+                "label": "Female"
+              },
+              {
+                "value": "male",
+                "label": "Male"
+              },
+              {
+                "value": "other",
+                "label": "Other"
+              },
+              {
+                "value": "prefer_not",
+                "label": "Prefer not to say"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
