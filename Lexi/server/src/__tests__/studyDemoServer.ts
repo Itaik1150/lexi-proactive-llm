@@ -109,6 +109,32 @@ app.use(
     createStudyRouter(service, (req, res, next) => next()),
 );
 
+// A start page, so that opening the demo server itself is not a dead end.
+app.get('/', (req, res) => {
+    const link = (href: string, text: string) => `<li><a href="${href}">${text}</a></li>`;
+    res.send(
+        `<body style="font-family: sans-serif; max-width: 640px; margin: 40px auto; line-height: 1.6">
+        <h2>Study site demo</h2>
+        <p>Nothing here is saved: the data lives in memory and is gone when the demo stops.</p>
+        <ul>
+        ${link(
+            'http://localhost:3000/study/preview',
+            'Researcher: every questionnaire, the schedule, participants',
+        )}
+        ${link(
+            'http://localhost:3000/study?PROLIFIC_PID=aaaaaaaaaaaaaaaaaaaaaaaa',
+            'Participant: start with a made-up Prolific ID',
+        )}
+        ${link('/demo/day/4', 'Jump to study day 4 (opens check-in 1 and adds two notifications)')}
+        ${link('/demo/arm/reactive', 'New participants: a condition without notifications')}
+        ${link('/demo/arm/proactive', 'New participants: a condition with notifications')}
+        ${link('/demo/signout', 'Be the researcher again (after connecting the app as a participant)')}
+        </ul>
+        <p>To act as the app: copy the 8-character code from the "get Lexi on your phone" page and open
+        <code>http://localhost:5000/demo/pair/&lt;code&gt;</code>.</p></body>`,
+    );
+});
+
 app.get('/demo/arm/:name', (req, res) => {
     if (!ARMS[req.params.name]) return res.status(404).send('Use "reactive" or "proactive".');
     arm = req.params.name;
