@@ -363,7 +363,7 @@ export const createStudySiteService = (deps: StudySiteDeps) => {
                         sessionId: ctx.join.sessionId,
                     });
                 } catch (error) {
-                    if (error?.code === 11000) throw new StudyError('nickname_taken', 409);
+                    if ((error as { code?: number })?.code === 11000) throw new StudyError('nickname_taken', 409);
                     throw error;
                 }
                 await col('prolific_joins').updateOne(
