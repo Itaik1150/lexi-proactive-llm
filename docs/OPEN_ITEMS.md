@@ -57,10 +57,10 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 - [ ] Attention checks: none yet. Prolific allows rejecting only after two failed checks in a study of five minutes or more; the site supports them (`attention` on an item)
 - [ ] Consent text and privacy notice from the ethics committee into `Lexi/server/src/study/consent.json` (now a draft)
 - [ ] Prolific: one study per questionnaire or one study with bonuses; payment per part; the completion codes (`tools/study_web_mode.py --code`)
-- [ ] Push the local commits (redeploys the live server and web app)
-- [ ] Publish app version 1.6 at the download address (today a debug build; the signed release build is still open, `FINAL_CHECKS.md` A4)
-- [ ] Switch the three experiments to web mode and 21 days: `python tools/study_web_mode.py --on --apply`
-- [ ] Phone checks: `FINAL_CHECKS.md`, section S
+- [x] Push the local commits *(22 Dec: pushed; the server on Render and the web app on Vercel are live with the site. Nothing changed for participants: the site stays switched off until the two steps below)*
+- [ ] **Connect the site, step 1 (postponed by the owner on 22 Dec, until the questionnaires are settled):** publish app version 1.6 at the download address (today a debug build; the signed release build is still open, `FINAL_CHECKS.md` A4). Version 1.5, which is there now, cannot connect with the QR code
+- [ ] **Connect the site, step 2 (postponed with step 1):** switch the three experiments to web mode and 21 days: `python tools/study_web_mode.py --on --apply`. Until then a participant who opens `/study` is told the study is not available, and the researcher's page `/study/preview` works
+- [ ] Phone checks: `FINAL_CHECKS.md`, section S (after the two steps above)
 - [ ] Rewrite `PROLIFIC_RUNBOOK.md` sections 1–7 for the site once payments are settled (section 0 there describes the new flow)
 - [ ] Protocol: the questionnaire table and Appendix B generated from the JSON files; the description of the procedure (site, QR code, twice-weekly check-ins)
 - [ ] Reminders: how participants learn that a check-in is open (Prolific message, a new Prolific study per check-in, or a notification from the app)

@@ -4,11 +4,12 @@ Written 20 Dec 2026 for the Claude Code session that will build it. Read this fi
 `docs/REVIEW.md` (decisions D30–D34), `docs/OPEN_ITEMS.md` and `docs/PROLIFIC_RUNBOOK.md` (section 2,
 "Must be settled"), before writing code.
 
-## 0. Status on 20 Dec 2026: built, not live yet
+## 0. Status on 22 Dec 2026: deployed, not connected yet
 
 Everything below section 0 is the plan as it was written. The site was built from it the same day
-and is committed locally. It is **not pushed**, so the live server and web app are unchanged, and
-nothing changes for a participant until an experiment is switched to web mode.
+and pushed on 22 Dec: the live server and web app contain it. It is **not connected**: nothing
+changes for a participant until an experiment is switched to web mode. The owner postponed that
+(and the new app build) on 22 Dec, until the questionnaires are settled.
 
 **See it on your own computer.** No database is touched; everything is kept in memory and is gone
 when the demo stops.
@@ -56,7 +57,7 @@ helper addresses (jump to study day 4, connect the app, switch condition) are li
 
 **To switch it on** (each step needs the owner's go-ahead; see `docs/OPEN_ITEMS.md`, section 4b)
 
-1. Push: the server and the web app redeploy. Until step 3 nothing changes for participants.
+1. Push: the server and the web app redeploy. Until step 3 nothing changes for participants. **Done on 22 Dec.**
 2. Publish the new app build (version 1.6) at the download address.
 3. `python tools/study_web_mode.py --on --apply`, then the completion codes with `--code`.
 4. Go through the checks in `docs/FINAL_CHECKS.md`, section S, on a phone.
