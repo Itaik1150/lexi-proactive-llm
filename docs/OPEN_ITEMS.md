@@ -86,7 +86,13 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 ## 7. Questionnaire wording
 
 - [ ] With library access: the item table of Hong & Faedda (1996) and the number of scale points in Dillard & Shen (2005)
-- [ ] For Guy: threat to freedom on 5 or 7 points; the engagement scale's random item order and labelled points; who the "watcher" is in the surveillance items
+- [ ] For Guy: threat to freedom on 5 or 7 points; who the "watcher" is in the surveillance items
+- [ ] **TODO, interaction quality (D35):** six items (the article of Laban et al. 2024) or seven (its study materials, which we use)? Ask Guy
+- [ ] **TODO, interaction quality (D35):** verify the wording and the citation against Berry & Hansen (2000), and Croes & Antheunis (2021) through which it was taken; `FINAL_CHECKS.md` E5b
+- [x] The User Engagement Scale is removed from the end questionnaire (23 Dec, D35): 41 questions for 53. Not pushed yet, so the deployed site still shows the old version
+- [ ] After D35: the in-app end form stored in the database still has the 12 engagement questions (it changes only when `tools/setup_study.py` is run again, which writes to the live database). It stops mattering once the experiments use the study site
+- [ ] After D35: the IsraHCI paper as submitted on 7 Dec lists the engagement scale among the measures; correct it in the camera-ready version
+- [ ] After D35, to decide: which engagement measure enters H5 (loneliness); whether the number of stored personal events is counted per conversation, so that it does not rise simply with the number of conversations; where mind perception and warmth belong (they sit under agency and reactance)
 
 ## 8. Outside the code
 

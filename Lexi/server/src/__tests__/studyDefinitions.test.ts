@@ -42,7 +42,8 @@ test('the three questionnaires load, are valid, and keep the keys of the analysi
     assert.equal(count('end', 'warmth'), 3);
     assert.equal(count('end', 'surveillance'), 4);
     assert.equal(count('end', 'freedom'), 4);
-    assert.equal(count('end', 'engagement'), 12);
+    // the User Engagement Scale was removed on 23 Dec 2026 (REVIEW D35)
+    assert.equal(count('end', 'engagement'), 0);
     assert.ok(keys('end').includes('agency') && keys('end').includes('experience'));
     // loneliness and privacy concern are asked with the same keys at the start and at the end
     for (const key of keys('baseline').filter((k) => /^(uls|privacy)_/.test(k)))
@@ -65,7 +66,7 @@ test('reverse-scored items are the published ones', () => {
         'uls_3',
         'uls_6',
     ]);
-    assert.deepEqual(reversed('end'), ['engagement_4', 'engagement_5', 'engagement_6', 'uls_3', 'uls_6']);
+    assert.deepEqual(reversed('end'), ['uls_3', 'uls_6']);
 });
 
 test('a participant never sees the instrument, its source, or which items are reversed', () => {

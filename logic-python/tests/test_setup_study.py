@@ -134,7 +134,7 @@ class Questionnaires(unittest.TestCase):
 
     def test_sizes(self):
         self.assertEqual(len(self.baseline["questions"]), 12 + 11 + 8 + 3)
-        self.assertEqual(len(self.end["questions"]), 10 + 2 + 7 + 3 + 4 + 4 + 12 + 8 + 3)
+        self.assertEqual(len(self.end["questions"]), 10 + 2 + 7 + 3 + 4 + 4 + 8 + 3)  # no engagement scale (D35)
 
     def test_every_question_has_a_unique_key_the_server_will_store(self):
         for form in (self.baseline, self.end):

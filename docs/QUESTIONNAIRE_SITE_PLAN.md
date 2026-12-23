@@ -77,7 +77,7 @@ content of the questionnaires is still being decided, and the owner will review 
 
 | Area | Where | Today |
 |---|---|---|
-| Questionnaire content | `logic-python/tools/study_questionnaires.py`, stored as forms by `tools/setup_study.py` | baseline (34 items), after a conversation (4), end (53) |
+| Questionnaire content | `logic-python/tools/study_questionnaires.py`, stored as forms by `tools/setup_study.py` | baseline (34 items), after a conversation (4), end (53 when this was written; 41 since the engagement scale was removed on 23 Dec, REVIEW D35) |
 | Rendering of a question | `Lexi/client/src/components/questions/` (`Question.tsx`, `ScaleRadio.tsx`) | five question types; the scale already has a phone layout |
 | Registration in the app | `Lexi/client/src/components/forms/RegisterForm.tsx` and its children | user name, age, gender → consent → baseline → account |
 | Consent text | `components/forms/terms-of-conditions/TermsOfConditions.tsx` | a draft; the approved text comes from the ethics committee |
@@ -164,7 +164,7 @@ Requirements for the format:
 
 - **Item keys never change** once data exists. Use today's keys (`ddi_1`…, `reactance_1`…, `uls_1`…,
   `privacy_1`…, `disclosure_1`…, `agency`, `experience`, `quality_1`…, `warmth_1`…,
-  `surveillance_1`…, `freedom_1`…, `engagement_1`…). `version` is raised on any change of wording,
+  `surveillance_1`…, `freedom_1`…, `quality_1`…). `version` is raised on any change of wording,
   scale or order, and is stored with every answer.
 - **Scale types:** `likert` (2–9 points, labels for the ends or for every point), `slider` (a range
   such as 0–100 with end labels), `choice` (one of several labelled options), `text` (open answer

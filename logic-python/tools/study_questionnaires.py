@@ -7,8 +7,10 @@ PROPOSED, NOT FINAL: to be confirmed by the supervisors. Wordings:
     friendliness and warmth, loneliness (ULS-8, last three days), Distress Disclosure Index;
   * written from the published scales and STILL TO BE CHECKED against the original papers:
     Hong Psychological Reactance Scale, privacy concern (Malhotra et al., 2004), Perceived Surveillance
-    Scale (Segijn et al., 2022), threat to freedom (Dillard & Shen, 2005), User Engagement Scale short
-    form (O'Brien et al., 2018).
+    Scale (Segijn et al., 2022), threat to freedom (Dillard & Shen, 2005).
+
+The User Engagement Scale short form (O'Brien et al., 2018) was removed on 23 Dec 2026 (REVIEW D35):
+engagement is measured by the behaviour in the logs and by the seven interaction-quality items.
 
 Field keys are the column names of the analysis. Items marked (R) in a comment are reverse-scored.
 The loneliness and privacy-concern items have the SAME keys and wording at baseline and at the end,
@@ -123,21 +125,6 @@ THREAT_TO_FREEDOM = [  # Dillard & Shen (2005)
     "Lexi tried to pressure me",
 ]
 
-ENGAGEMENT = [  # User Engagement Scale short form (O'Brien, Cairns & Hall, 2018); reverse: 4, 5, 6
-    "I lost myself in this experience",
-    "The time I spent using Lexi just slipped away",
-    "I was absorbed in this experience",
-    "I felt frustrated while using Lexi",
-    "I found Lexi confusing to use",
-    "Using Lexi was taxing",
-    "Lexi was attractive",
-    "Lexi was aesthetically appealing",
-    "Lexi appealed to my senses",
-    "Using Lexi was worthwhile",
-    "My experience was rewarding",
-    "I felt interested in this experience",
-]
-
 LONELINESS_STEM = "In the last three days, how often did you "
 
 
@@ -178,7 +165,6 @@ def end_form() -> dict:
             + block("warmth", FRIENDLINESS, EXTREMELY7)
             + block("surveillance", SURVEILLANCE, AGREE7, "When using Lexi, I felt that Lexi was ")
             + block("freedom", THREAT_TO_FREEDOM, AGREE7)
-            + block("engagement", ENGAGEMENT, AGREE5)
             + shared_core()
         ),
     }
