@@ -77,7 +77,7 @@ content of the questionnaires is still being decided, and the owner will review 
 
 | Area | Where | Today |
 |---|---|---|
-| Questionnaire content | `logic-python/tools/study_questionnaires.py`, stored as forms by `tools/setup_study.py` | baseline (34 items), after a conversation (4), end (53 when this was written; 41 since the engagement scale was removed on 23 Dec, REVIEW D35) |
+| Questionnaire content | `logic-python/tools/study_questionnaires.py`, stored as forms by `tools/setup_study.py` | baseline (34 items), after a conversation (4), end (53 when this was written; 41 since the engagement scale was removed on 23 Dec, REVIEW D35; 38 since general privacy concern became baseline-only on 24 Dec, D36) |
 | Rendering of a question | `Lexi/client/src/components/questions/` (`Question.tsx`, `ScaleRadio.tsx`) | five question types; the scale already has a phone layout |
 | Registration in the app | `Lexi/client/src/components/forms/RegisterForm.tsx` and its children | user name, age, gender → consent → baseline → account |
 | Consent text | `components/forms/terms-of-conditions/TermsOfConditions.tsx` | a draft; the approved text comes from the ethics committee |

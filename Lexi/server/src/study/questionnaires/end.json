@@ -340,34 +340,6 @@
           "text": "feel that the people that are around you are not really with you?"
         }
       ]
-    },
-    {
-      "id": "privacy",
-      "instrument": "Global information privacy concern",
-      "source": "Malhotra, Kim & Agarwal (2004)",
-      "construct": "General privacy concern (control variable for perceived surveillance)",
-      "scale": {
-        "type": "likert",
-        "points": 7,
-        "labels": {
-          "1": "Strongly disagree",
-          "7": "Strongly agree"
-        }
-      },
-      "items": [
-        {
-          "key": "privacy_1",
-          "text": "Compared to others, I am more sensitive about the way online companies handle my personal information"
-        },
-        {
-          "key": "privacy_2",
-          "text": "To me, it is the most important thing to keep my privacy intact from online companies"
-        },
-        {
-          "key": "privacy_3",
-          "text": "I am concerned about threats to my personal privacy today"
-        }
-      ]
     }
   ]
 }

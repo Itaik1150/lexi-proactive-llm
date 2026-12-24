@@ -12,9 +12,12 @@ PROPOSED, NOT FINAL: to be confirmed by the supervisors. Wordings:
 The User Engagement Scale short form (O'Brien et al., 2018) was removed on 23 Dec 2026 (REVIEW D35):
 engagement is measured by the behaviour in the logs and by the seven interaction-quality items.
 
+General privacy concern (Malhotra et al., 2004) is asked at baseline only, as the covariate for
+perceived surveillance; it was removed from the end questionnaire on 24 Dec 2026 (REVIEW D36).
+
 Field keys are the column names of the analysis. Items marked (R) in a comment are reverse-scored.
-The loneliness and privacy-concern items have the SAME keys and wording at baseline and at the end,
-so that change can be measured.
+The loneliness items have the SAME keys and wording at baseline and at the end, so that change can
+be measured.
 """
 from __future__ import annotations
 
@@ -129,9 +132,13 @@ LONELINESS_STEM = "In the last three days, how often did you "
 
 
 def shared_core() -> list:
-    """Asked at baseline AND at the end, with the same keys and wording."""
-    return (block("uls", LONELINESS, OFTEN7, LONELINESS_STEM)
-            + block("privacy", PRIVACY_CONCERN, AGREE7))
+    """Loneliness: asked at baseline AND at the end, with the same keys and wording."""
+    return block("uls", LONELINESS, OFTEN7, LONELINESS_STEM)
+
+
+def privacy_concern() -> list:
+    """General privacy concern: baseline only, the covariate for perceived surveillance (D36)."""
+    return block("privacy", PRIVACY_CONCERN, AGREE7)
 
 
 BASELINE_NAME = "Study: baseline (registration)"
@@ -146,7 +153,8 @@ def baseline_form() -> dict:
         "termsOfConditions": True,  # the consent page is shown before this form
         "questions": (block("ddi", DISTRESS_DISCLOSURE, DESCRIBES7)
                       + block("reactance", REACTANCE_TRAIT, AGREE5)
-                      + shared_core()),
+                      + shared_core()
+                      + privacy_concern()),
     }
 
 

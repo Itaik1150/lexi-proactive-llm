@@ -86,7 +86,7 @@ dashboard's participation view then carries a Prolific ID.
 | Study URL | the instruction page of item 4 |
 | Audience | only "Include participants from a participant group" = *Lexi part 1 done*. No other filter |
 | Completion | copy-and-paste code = completion code 2; manual review |
-| Estimated time | 15 minutes (41 questions since 23 Dec; time the questionnaire again before setting this) |
+| Estimated time | 15 minutes (38 questions since 24 Dec; time the questionnaire again before setting this) |
 | Reward | £15 |
 | When | publish when the first participants reach day 14 and keep it open for several days; invited participants get an e-mail from Prolific within an hour. Send reminders only through Prolific's messages |
 

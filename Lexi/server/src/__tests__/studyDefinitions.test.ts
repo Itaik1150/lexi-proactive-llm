@@ -45,9 +45,10 @@ test('the three questionnaires load, are valid, and keep the keys of the analysi
     // the User Engagement Scale was removed on 23 Dec 2026 (REVIEW D35)
     assert.equal(count('end', 'engagement'), 0);
     assert.ok(keys('end').includes('agency') && keys('end').includes('experience'));
-    // loneliness and privacy concern are asked with the same keys at the start and at the end
-    for (const key of keys('baseline').filter((k) => /^(uls|privacy)_/.test(k)))
-        assert.ok(keys('end').includes(key));
+    // loneliness is asked with the same keys at the start and at the end
+    for (const key of keys('baseline').filter((k) => /^uls_/.test(k))) assert.ok(keys('end').includes(key));
+    // general privacy concern is asked at baseline only, as a covariate (REVIEW D36)
+    assert.equal(count('end', 'privacy'), 0);
 });
 
 test('reverse-scored items are the published ones', () => {

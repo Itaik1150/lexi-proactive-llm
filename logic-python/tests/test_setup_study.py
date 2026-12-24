@@ -134,7 +134,8 @@ class Questionnaires(unittest.TestCase):
 
     def test_sizes(self):
         self.assertEqual(len(self.baseline["questions"]), 12 + 11 + 8 + 3)
-        self.assertEqual(len(self.end["questions"]), 10 + 2 + 7 + 3 + 4 + 4 + 8 + 3)  # no engagement scale (D35)
+        # no engagement scale (D35); general privacy concern is asked at baseline only (D36)
+        self.assertEqual(len(self.end["questions"]), 10 + 2 + 7 + 3 + 4 + 4 + 8)
 
     def test_every_question_has_a_unique_key_the_server_will_store(self):
         for form in (self.baseline, self.end):
@@ -146,9 +147,15 @@ class Questionnaires(unittest.TestCase):
 
     def test_the_shared_core_is_identical_at_baseline_and_at_the_end(self):
         def core(form):
-            return [q for q in form["questions"] if q["props"]["fieldKey"].startswith(("uls_", "privacy_"))]
+            return [q for q in form["questions"] if q["props"]["fieldKey"].startswith("uls_")]
         self.assertEqual(core(self.baseline), core(self.end))
-        self.assertEqual(len(core(self.end)), 11)
+        self.assertEqual(len(core(self.end)), 8)
+
+    def test_privacy_concern_is_asked_at_baseline_only(self):
+        def privacy(form):
+            return [k for k in self.keys(form) if k.startswith("privacy_")]
+        self.assertEqual(len(privacy(self.baseline)), 3)
+        self.assertEqual(privacy(self.end), [])
 
     def test_every_question_is_required_and_of_a_type_the_app_can_show(self):
         for form in (self.baseline, self.end):
