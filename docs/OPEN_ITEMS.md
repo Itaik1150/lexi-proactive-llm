@@ -6,7 +6,9 @@ sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `d
 
 ## 1. The study is three weeks (decided 7 Dec) — everything except the paper still says 14 days
 
-- [ ] Protocol: duration, "each of the two study weeks", 26 notifications (now up to 40), the power paragraphs, the end questionnaire day
+- [x] Protocol: duration, "each of the three study weeks", up to 40 notifications, the power paragraphs, the end questionnaire on day 21 *(27 Dec, pushed to Overleaf)*
+- [ ] Payment for three weeks: the protocol keeps 3.00 + 15.00 GBP, which for the longer study is 6.75 to 9.39 GBP per hour; about 24 GBP in total keeps it at 9 GBP per hour. To decide with the supervisors
+- [ ] In-app end form still says "your 14 days with Lexi" (`logic-python/tools/study_questionnaires.py`); the study site already says three weeks
 - [ ] Consent text in the app ("for 14 days"). *20 Dec: in web mode the consent is on the study site and says three weeks (draft); the in-app text is no longer shown there*
 - [ ] Study setting of the three experiments (`durationDays` 14 → 21). *20 Dec: `tools/study_web_mode.py --on --apply` sets 21 days together with web mode; not run yet (changes the live experiments, needs the owner's go-ahead)*
 - [x] Participation view: a 21-day experiment counts week 3 and needs four sessions in each of the three weeks *(20 Dec, local commit)*
