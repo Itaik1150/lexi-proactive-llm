@@ -109,6 +109,12 @@ class StudySetup(unittest.TestCase):
         result = ss.setup(db, apply=True, now=NOW)
         form = db["forms"].find_one({"name": ss.FORM_NAME})
         self.assertEqual([q["props"]["fieldKey"] for q in form["questions"]], ["open", "enjoyed", "in_control", "start_liked"])
+        # all four are agreement statements on the same seven-point scale (REVIEW D37)
+        for q in form["questions"]:
+            self.assertEqual(q["type"], "scale-radio")
+            self.assertEqual((q["props"]["left"], q["props"]["right"], q["props"]["range"], q["props"]["required"]),
+                             ("Strongly disagree", "Strongly agree", 7, True))
+        self.assertEqual(form["questions"][3]["props"]["label"], "I liked the way this conversation started.")
         self.assertEqual({e["experimentForms"]["postConversation"] for e in db["experiments"].docs}, {result["form"]})
 
     def test_existing_documents_are_never_changed(self):

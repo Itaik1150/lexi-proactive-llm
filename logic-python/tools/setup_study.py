@@ -62,12 +62,7 @@ AFTER_CONVERSATION_QUESTIONS = [
     {"type": "scale-radio", "props": {"fieldKey": "open", "label": "I felt like I could be open during this conversation.", **AGREE}},
     {"type": "scale-radio", "props": {"fieldKey": "enjoyed", "label": "I enjoyed this conversation with Lexi.", **AGREE}},
     {"type": "scale-radio", "props": {"fieldKey": "in_control", "label": "I felt in control of this conversation.", **AGREE}},
-    {"type": "radio-selection", "props": {
-        "fieldKey": "start_liked",
-        "label": "Did you like the way this conversation started?",
-        "selectionOptions": [{"label": "Like", "value": "like"}, {"label": "Dislike", "value": "dislike"}],
-        "required": True,
-    }},
+    {"type": "scale-radio", "props": {"fieldKey": "start_liked", "label": "I liked the way this conversation started.", **AGREE}},
 ]
 
 # title -> (what the dashboard shows as description, behaviour weights)
