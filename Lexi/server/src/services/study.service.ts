@@ -6,13 +6,13 @@
  *   - day 1 is the day of registration;
  *   - the onboarding code is shown to a participant who is linked to a Prolific id, until they
  *     confirm that they submitted it;
- *   - the end survey opens on the last day of the study (settings.durationDays, default 14);
+ *   - the end survey opens on the last day of the study (settings.durationDays, default 21);
  *   - the final code is shown only after the end survey was submitted (or, if the experiment has
  *     no end survey, once the study period is over).
  * Completion codes never leave the server before the participant is entitled to them.
  */
 
-export const DEFAULT_DURATION_DAYS = 14;
+export const DEFAULT_DURATION_DAYS = 21;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Fields of the registration request that are stored as the participant's own columns. */

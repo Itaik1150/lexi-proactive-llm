@@ -28,7 +28,7 @@ export const experimentsSchema = new Schema<IExperiment>(
         },
         // Study flow (services/study.service.ts): the end-of-study survey and the Prolific completion codes
         studySettings: {
-            durationDays: { type: Number, default: 14 },
+            durationDays: { type: Number, default: 21 },
             endSurveyForm: { type: String },
             onboardingCompletionCode: { type: String },
             finalCompletionCode: { type: String },

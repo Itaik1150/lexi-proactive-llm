@@ -162,7 +162,7 @@ def end_form() -> dict:
     return {
         "name": END_NAME,
         "title": "Final questionnaire",
-        "instructions": "Please think about your 14 days with Lexi. There are no right or wrong answers.",
+        "instructions": "Please think about your three weeks with Lexi. There are no right or wrong answers.",
         "questions": (
             block("disclosure", SELF_DISCLOSURE, EXTENT7, "To what extent do you feel that you shared with Lexi: ")
             + [number("agency", "Agency is the ability to plan and act. From 0 (no agency) to 100 (full agency), "

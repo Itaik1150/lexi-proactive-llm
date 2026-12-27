@@ -4,15 +4,15 @@ Written 7 Dec 2026, while the IsraHCI paper was being finished, so that nothing 
 sessions is forgotten. Details are in `docs/REVIEW.md` (decisions D32–D34), `docs/FINAL_CHECKS.md`,
 `docs/PROLIFIC_RUNBOOK.md` and `docs/DATABASE_DECISION.md`. Tick an item when it is done.
 
-## 1. The study is three weeks (decided 7 Dec) — everything except the paper still says 14 days
+## 1. The study is three weeks (decided 7 Dec) — set everywhere on 27 Dec; payment and the stored in-app form remain
 
 - [x] Protocol: duration, "each of the three study weeks", up to 40 notifications, the power paragraphs, the end questionnaire on day 21 *(27 Dec, pushed to Overleaf)*
 - [ ] Payment for three weeks: the protocol keeps 3.00 + 15.00 GBP, which for the longer study is 6.75 to 9.39 GBP per hour; about 24 GBP in total keeps it at 9 GBP per hour. To decide with the supervisors
-- [ ] In-app end form still says "your 14 days with Lexi" (`logic-python/tools/study_questionnaires.py`); the study site already says three weeks
-- [ ] Consent text in the app ("for 14 days"). *20 Dec: in web mode the consent is on the study site and says three weeks (draft); the in-app text is no longer shown there*
-- [ ] Study setting of the three experiments (`durationDays` 14 → 21). *20 Dec: `tools/study_web_mode.py --on --apply` sets 21 days together with web mode; not run yet (changes the live experiments, needs the owner's go-ahead)*
+- [x] In-app end form definition says "your three weeks with Lexi" *(27 Dec, local commit)*. The copy stored in the live database is the old one (old wording and old items) until `tools/setup_study.py` is run again, which needs the owner's go-ahead; it is not shown once the site is connected
+- [x] Consent text in the app says three weeks *(27 Dec, local commit; reaches participants with the next push)*. *20 Dec: in web mode the consent is on the study site and says three weeks (draft); the in-app text is no longer shown there*
+- [x] Study setting of the three experiments: `durationDays` is 21 in the live database *(27 Dec, `tools/study_web_mode.py --days 21 --apply`; Study 1 had been 12, the other two 14; web mode was not touched)*. New experiments and the server default are 21 as well (local commit)
 - [x] Participation view: a 21-day experiment counts week 3 and needs four sessions in each of the three weeks *(20 Dec, local commit)*
-- [ ] Prolific runbook and final checks that mention day 14
+- [x] Prolific runbook and final checks say day 21 *(27 Dec)*; the runbook's rewards are still the two-week amounts
 
 ## 2. IsraHCI paper (deadline 7 Dec)
 

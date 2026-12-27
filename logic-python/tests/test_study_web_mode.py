@@ -68,6 +68,17 @@ class WebModeTests(unittest.TestCase):
         self.assertEqual(wm.changes(exp, "off", {}), {})
         self.assertEqual(wm.changes(exp, None, {}), {})
 
+    def test_days_alone_set_the_study_length_and_leave_the_mode(self):
+        exp = {"studySettings": {"durationDays": 14, "endSurveyForm": "f"}}
+        self.assertEqual(wm.changes(exp, None, {}, set_days=21), {"studySettings.durationDays": 21})
+        self.assertEqual(wm.changes({"studySettings": {"durationDays": 21}}, None, {}, set_days=21), {})
+        db = study_db()
+        wm.run(db, None, {}, apply=True, waves=self.waves, set_days=21)
+        for doc in db["experiments"].docs[:3]:
+            self.assertEqual(doc["studySettings"]["durationDays"], 21)
+            self.assertNotIn("questionnaireMode", doc["studySettings"])
+        self.assertEqual(db["experiments"].docs[3]["studySettings"], {"durationDays": 14})
+
     def test_codes_are_set_per_questionnaire(self):
         exp = {"studySettings": {"completionCodes": {"baseline": "OLD", "end": "SAME"}}}
         self.assertEqual(wm.changes(exp, None, {"baseline": "NEW", "end": "SAME", "checkin1": "C1"}),

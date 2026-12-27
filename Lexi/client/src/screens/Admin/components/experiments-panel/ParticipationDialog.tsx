@@ -107,7 +107,7 @@ export const ParticipationDialog: React.FC<ParticipationDialogProps> = ({ open, 
                 <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 2 }}>
                     A conversation counts when the participant wrote at least one message. A session, the unit of the
                     participation requirement, is a conversation with at least eight messages from the participant;
-                    the requirement is four sessions in each week. Week 1 is study days 1–7, week 2 is days 8–14,
+                    the requirement is four sessions in each week. Week 1 is study days 1–7, week 2 is days 8–14 and week 3 is days 15–21,
                     counted from each participant&apos;s registration.
                 </Typography>
             </DialogContent>

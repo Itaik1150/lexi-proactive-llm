@@ -126,7 +126,7 @@ def experiment_document(title: str, description: str, weights: dict, agent_id: s
         "title": title,
         "description": description,
         "experimentForms": {"registration": baseline_id, "preConversation": None, "postConversation": form_id},
-        "studySettings": {"durationDays": 14, "endSurveyForm": end_id, "onboardingCompletionCode": "", "finalCompletionCode": ""},
+        "studySettings": {"durationDays": 21, "endSurveyForm": end_id, "onboardingCompletionCode": "", "finalCompletionCode": ""},
         "maxMessages": None,
         "maxConversations": None,
         "maxParticipants": None,

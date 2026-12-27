@@ -55,7 +55,7 @@ export const defaultExperiment = {
         postConversation: null,
     },
     studySettings: {
-        durationDays: 14,
+        durationDays: 21,
         endSurveyForm: null,
         onboardingCompletionCode: '',
         finalCompletionCode: '',

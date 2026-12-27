@@ -7,7 +7,7 @@ Decide a few days before the pilot, not on launch day: changing the tier needs d
 
 - All study data (accounts, questionnaires, conversations, memory, notification logs, the
   randomisation log) is in one MongoDB Atlas cluster.
-- Size today: 1.2 MB. Sixty participants for 14 days will stay far below any limit.
+- Size today: 1.2 MB. Sixty participants for 21 days will stay far below any limit.
 - The cluster answers like a shared-tier cluster, most likely **Free (M0)**. Claude cannot read the
   tier (Atlas access for AI clients is switched off); the owner reads it on the cluster card in Atlas.
 - The Free tier has **no backups**, apart from a preview feature that is not available to everyone.

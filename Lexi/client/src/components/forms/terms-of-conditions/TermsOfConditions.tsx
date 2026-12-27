@@ -24,12 +24,12 @@ Ben-Gurion University of the Negev.</p>
 
 <h4>What is this study about?</h4>
 <p>We study how people talk with an AI companion over time. You will use an application called Lexi on your
-Android phone for 14 days. Lexi is a computer program based on artificial intelligence. It is not a person and it
+Android phone for three weeks. Lexi is a computer program based on artificial intelligence. It is not a person and it
 is not a therapist.</p>
 
 <h4>What will you be asked to do?</h4>
 <ul>
-<li>Answer a questionnaire now, and another one at the end of the 14 days (a few minutes each).</li>
+<li>Answer a questionnaire now, and another one at the end of the three weeks (a few minutes each).</li>
 <li>Talk with Lexi in writing, whenever you like and about whatever you like, at least 4 times in each week (a
 conversation counts when you wrote at least eight messages). Please end each conversation with the Finish button
 and answer four short questions about it.</li>

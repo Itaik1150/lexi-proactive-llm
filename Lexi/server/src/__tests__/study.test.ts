@@ -57,7 +57,7 @@ test('an experiment without study settings shows nothing and does not break', ()
     const s = studyStatus(linked, undefined, onDay(20));
     assert.deepEqual(
         [s.durationDays, s.onboardingCode, s.endSurveyDue, s.finalCode],
-        [14, null, false, null],
+        [21, null, false, null],
     );
 });
 

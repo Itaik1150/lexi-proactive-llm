@@ -94,7 +94,7 @@ class StudySetup(unittest.TestCase):
             schedule = e["experimentFeatures"]["proactiveSettings"]["schedule"]
             self.assertEqual(schedule["mode"], "random")
             self.assertEqual(schedule["randomWindows"], [{"start": "09:00", "end": "19:00", "count": 2}])
-            self.assertEqual(e["studySettings"]["durationDays"], 14)
+            self.assertEqual(e["studySettings"]["durationDays"], 21)
 
     def test_one_shared_agent_with_the_agreed_settings(self):
         db = fake_db()

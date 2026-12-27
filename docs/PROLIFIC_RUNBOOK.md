@@ -9,7 +9,7 @@ done yet · ❓ not confirmed.
 
 Decided with Guy (closing plan D33, point 2) and built; see `docs/QUESTIONNAIRE_SITE_PLAN.md`,
 section 0. It is not live yet. **Sections 1–7 below still describe the earlier flow** (consent and
-questionnaires inside the app, two Prolific studies, 14 days) and are rewritten once the payments
+questionnaires inside the app, two Prolific studies) and are rewritten once the payments
 per part are settled. The new flow:
 
 ```
@@ -40,7 +40,7 @@ Prolific study 1 ──► our study link ──► join page ──► install 
                                                               app shows completion code 1
                                                                          │ pasted into Prolific
                                                                          ▼
-                          14 days of use (no Prolific involvement)
+                          21 days of use (no Prolific involvement)
                                                                          │
 Prolific study 2 ──► instruction page ──► participant opens the app ──► end questionnaire
    (£15)             (only for people                                    │
@@ -77,7 +77,7 @@ dashboard's participation view then carries a Prolific ID.
 | Estimated time | 20 minutes (install, registration, 34 questions). Prolific derives the maximum time from it; at £3 this is £9 an hour |
 | Reward | £3 |
 | Places | pilot: 6. Main: the rest, with "Increase places" on the same study |
-| Description must say | Android phone required; you will install an app from the university's link (with install and uninstall steps); the study lasts 14 days; at least 4 conversations in each week, of at least 8 messages each; a second study pays £15 after day 14 and is open only to those who finish this one; link to the privacy notice |
+| Description must say | Android phone required; you will install an app from the university's link (with install and uninstall steps); the study lasts 21 days (three weeks); at least 4 conversations in each week, of at least 8 messages each; a second study pays £15 after day 21 and is open only to those who finish this one; link to the privacy notice |
 
 ## 4. Study 2 (final) settings
 
@@ -88,7 +88,7 @@ dashboard's participation view then carries a Prolific ID.
 | Completion | copy-and-paste code = completion code 2; manual review |
 | Estimated time | 15 minutes (38 questions since 24 Dec; time the questionnaire again before setting this) |
 | Reward | £15 |
-| When | publish when the first participants reach day 14 and keep it open for several days; invited participants get an e-mail from Prolific within an hour. Send reminders only through Prolific's messages |
+| When | publish when the first participants reach day 21 and keep it open for several days; invited participants get an e-mail from Prolific within an hour. Send reminders only through Prolific's messages |
 
 Prolific also has a newer "Longitudinal project" type. It requires all waves to exist before the
 first is published and was not tested with our kind of external link, so this runbook uses the
@@ -100,7 +100,7 @@ participant-group method, which is the long-documented one.
 2. **Pilot: 6 places.** Stay at the computer. Check every participant in the participation view
    within the hour (section 6).
 3. Fix what the pilot shows. Then "Increase places" on the same study, in one or two batches on
-   consecutive days, so that day 14 falls on known dates.
+   consecutive days, so that day 21 falls on known dates.
 4. Approve study 1 submissions within 24–48 hours, after checking each ID in the participation view.
 5. No pushes to `main` from the pilot until the last participant finishes.
 
@@ -131,7 +131,7 @@ participant-group method, which is the long-documented one.
   from outside Google Play. Put the steps in the description. ❓ from general knowledge, see in the pilot
 - **Notifications not allowed.** A participant who refuses the notification permission receives
   nothing, and the system cannot see that today (decision D32 in `docs/REVIEW.md`, point 2).
-- **Day 14 arrives and the participant does not open the app.** The Prolific invitation to study 2
+- **Day 21 arrives and the participant does not open the app.** The Prolific invitation to study 2
   is the prompt, for all three groups alike. Do not send reminders through Lexi.
 
 ## 8. Cost
